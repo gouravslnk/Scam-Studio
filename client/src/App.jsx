@@ -1,9 +1,17 @@
 import { useEffect, useState } from 'react';
+import { ShieldAlert } from 'lucide-react';
+import InputPanel from './components/InputPanel.jsx';
+import PreviewTabs from './components/PreviewTabs.jsx';
+import ShareActions from './components/ShareActions.jsx';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
 export default function App() {
   const [health, setHealth] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState(null);
+  const [activeLang, setActiveLang] = useState('hi');
 
   useEffect(() => {
     fetch(`${API_BASE}/api/health`)
@@ -12,29 +20,119 @@ export default function App() {
       .catch(() => setHealth({ ok: false }));
   }, []);
 
+  async function handleGenerate({ inputType, text, file, languages, audience, formats }) {
+    setError('');
+    if (inputType === 'text' && !text.trim()) {
+      setError('Please enter scam text, news, or an advisory.');
+      return;
+    }
+    if ((inputType === 'image' || inputType === 'audio') && !file) {
+      setError(`Please upload a ${inputType} file first.`);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const formData = new FormData();
+      formData.append('inputType', inputType);
+      formData.append('text', text || '');
+      formData.append('audience', audience);
+      formData.append('languages', JSON.stringify(languages));
+      formData.append('formats', JSON.stringify(formats));
+      if (file) formData.append('file', file);
+
+      const res = await fetch(`${API_BASE}/api/generate`, {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Generation failed');
+
+      setResult(data);
+      setActiveLang(languages.includes('hi') ? 'hi' : languages[0]);
+    } catch (err) {
+      setError(err.message || 'Something went wrong');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center p-6 text-center">
-      <div className="max-w-lg w-full rounded-2xl border border-slate-800 bg-slate-900/80 p-8 shadow-xl">
-        <span className="inline-block rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold tracking-wide text-amber-300">
-          EnfoldAI Scam Studio
-        </span>
-        <h1 className="mt-4 text-3xl font-bold tracking-tight text-white">
-          Make the warning travel faster than the scam
-        </h1>
-        <p className="mt-2 text-sm text-slate-400">
-          Automated Hindi &amp; English carousels, printable posters, and reels from any scam input.
-        </p>
-        <div className="mt-6 rounded-xl bg-slate-950/70 p-4 text-xs text-slate-300 border border-slate-800">
-          API Status:{' '}
-          {health === null ? (
-            <span className="text-slate-400">Checking...</span>
-          ) : health.ok ? (
-            <span className="text-emerald-400 font-semibold">Online ({health.model})</span>
-          ) : (
-            <span className="text-rose-400 font-semibold">Offline</span>
+    <div className="min-h-screen bg-slate-950 text-slate-100">
+      <header className="border-b border-slate-800 bg-slate-950/90 sticky top-0 z-20 backdrop-blur">
+        <div className="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="rounded-xl bg-amber-400 p-2 text-slate-950">
+              <ShieldAlert className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-base font-extrabold tracking-tight text-white">
+                EnfoldAI <span className="text-amber-400">Scam Studio</span>
+              </h1>
+              <p className="text-[11px] text-slate-400">
+                Make the warning travel faster than the scam
+              </p>
+            </div>
+          </div>
+
+          <div className="text-xs">
+            {health?.ok ? (
+              <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-emerald-300 font-semibold">
+                API Ready
+              </span>
+            ) : (
+              <span className="rounded-full bg-rose-500/15 px-3 py-1 text-rose-300 font-semibold">
+                API Offline
+              </span>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-5 space-y-4">
+          <InputPanel onGenerate={handleGenerate} loading={loading} />
+          {error && (
+            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-200">
+              {error}
+            </div>
           )}
         </div>
-      </div>
-    </main>
+
+        <div className="lg:col-span-7 space-y-4">
+          {result ? (
+            <>
+              <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="text-xs uppercase tracking-wider text-amber-300 font-bold">
+                    Classified Scam
+                  </span>
+                  <h2 className="text-lg font-bold text-white">{result.analysis?.scam_type}</h2>
+                </div>
+                <span className="rounded-lg bg-slate-950 border border-slate-800 px-2.5 py-1 text-xs text-slate-400">
+                  Model: {result.modelUsed}
+                </span>
+              </div>
+
+              <PreviewTabs
+                result={result}
+                activeLang={activeLang}
+                setActiveLang={setActiveLang}
+              />
+              <ShareActions result={result} activeLang={activeLang} />
+            </>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-10 text-center space-y-2">
+              <p className="text-sm font-semibold text-slate-300">
+                Your generated Carousel, Phone &amp; A4 Posters, and Reel will appear here
+              </p>
+              <p className="text-xs text-slate-500">
+                All personal phone numbers, UPI IDs, and malicious links are stripped automatically. Official helplines (1930, cybercrime.gov.in, Chakshu) are enforced in code.
+              </p>
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
   );
 }
