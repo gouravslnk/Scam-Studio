@@ -125,6 +125,13 @@ app.post('/api/generate', upload.single('file'), async (req, res, next) => {
 
     if (languages.length === 0) languages.push('en', 'hi');
 
+    const requestedReelLang = String(req.body.reelLanguage || '').trim();
+    const reelLanguage = languages.includes(requestedReelLang)
+      ? requestedReelLang
+      : languages.includes('hi')
+        ? 'hi'
+        : languages[0];
+
     if (req.file) {
       const isImage = req.file.mimetype.startsWith('image/');
       const isAudio = req.file.mimetype.startsWith('audio/') || req.file.mimetype === 'video/webm';
@@ -181,7 +188,7 @@ app.post('/api/generate', upload.single('file'), async (req, res, next) => {
         };
       }
 
-      if (formats.includes('reel')) {
+      if (formats.includes('reel') && lang === reelLanguage) {
         try {
           const reel = await buildReel({ pack, lang, outDir: jobDir });
           langAssets.reel = {

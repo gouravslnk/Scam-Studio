@@ -10,6 +10,7 @@ export default function PreviewTabs({ result, activeLang, setActiveLang }) {
   const langs = Object.keys(result.assets || {});
   const currentLang = langs.includes(activeLang) ? activeLang : langs[0];
   const langAssets = result.assets?.[currentLang] || {};
+  const reelLangAvailable = langs.find((l) => result.assets?.[l]?.reel || result.assets?.[l]?.reelError);
   const slides = langAssets.carousel || [];
   const safeIdx = Math.min(slideIdx, Math.max(0, slides.length - 1));
 
@@ -63,17 +64,22 @@ export default function PreviewTabs({ result, activeLang, setActiveLang }) {
               Poster (Phone / A4)
             </button>
           )}
-          {(langAssets.reel || langAssets.reelError) && (
+          {(langAssets.reel || langAssets.reelError || reelLangAvailable) && (
             <button
               type="button"
-              onClick={() => setFormatTab('reel')}
+              onClick={() => {
+                if (!langAssets.reel && !langAssets.reelError && reelLangAvailable) {
+                  setActiveLang(reelLangAvailable);
+                }
+                setFormatTab('reel');
+              }}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
                 formatTab === 'reel'
                   ? 'bg-slate-100 text-slate-950'
                   : 'bg-slate-950 text-slate-300 border border-slate-700'
               }`}
             >
-              Reel (9:16)
+              Reel (9:16){!langAssets.reel && reelLangAvailable ? ` (${reelLangAvailable.toUpperCase()})` : ''}
             </button>
           )}
         </div>

@@ -25,7 +25,7 @@ export default function App() {
       .catch(() => {});
   }, []);
 
-  async function handleGenerate({ inputType, text, file, languages, audience, formats }) {
+  async function handleGenerate({ inputType, text, file, languages, reelLanguage, audience, formats }) {
     setError('');
     if (inputType === 'text' && !text.trim()) {
       setError('Please enter scam text, news, or an advisory.');
@@ -43,6 +43,7 @@ export default function App() {
       formData.append('text', text || '');
       formData.append('audience', audience);
       formData.append('languages', JSON.stringify(languages));
+      if (reelLanguage) formData.append('reelLanguage', reelLanguage);
       formData.append('formats', JSON.stringify(formats));
       if (file) formData.append('file', file);
 
@@ -54,7 +55,13 @@ export default function App() {
       if (!res.ok) throw new Error(data.error || 'Generation failed');
 
       setResult(data);
-      setActiveLang(languages.includes('hi') ? 'hi' : languages[0]);
+      const preferredLang =
+        formats.includes('reel') && reelLanguage && languages.includes(reelLanguage)
+          ? reelLanguage
+          : languages.includes('hi')
+            ? 'hi'
+            : languages[0];
+      setActiveLang(preferredLang);
     } catch (err) {
       setError(err.message || 'Something went wrong');
     } finally {
