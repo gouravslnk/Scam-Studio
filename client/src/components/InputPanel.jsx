@@ -21,23 +21,38 @@ export default function InputPanel({ onGenerate, loading }) {
   const [text, setText] = useState(SAMPLE_PROMPTS[0].text);
   const [file, setFile] = useState(null);
   const [languages, setLanguages] = useState(['en', 'hi']);
-  const [reelLanguage, setReelLanguage] = useState('hi');
   const [audience, setAudience] = useState('general');
-  const [formats, setFormats] = useState(['carousel', 'poster', 'reel']);
+  const [formats, setFormats] = useState(['carousel', 'poster']);
   const [recording, setRecording] = useState(false);
   const mediaRecorderRef = useRef(null);
   const chunksRef = useRef([]);
 
-  function toggleItem(list, setList, value, minOne = true) {
-    if (list.includes(value)) {
-      if (minOne && list.length === 1) return;
-      const next = list.filter((v) => v !== value);
-      setList(next);
-      if (setList === setLanguages && !next.includes(reelLanguage)) {
-        setReelLanguage(next[0]);
-      }
+  const reelEnabled = formats.includes('reel');
+
+  function handleLanguageClick(langId) {
+    if (reelEnabled) {
+      setLanguages([langId]);
+      return;
+    }
+    if (languages.includes(langId)) {
+      if (languages.length === 1) return;
+      setLanguages(languages.filter((v) => v !== langId));
     } else {
-      setList([...list, value]);
+      setLanguages([...languages, langId]);
+    }
+  }
+
+  function handleFormatToggle(fmtId) {
+    let next;
+    if (formats.includes(fmtId)) {
+      if (formats.length === 1) return;
+      next = formats.filter((v) => v !== fmtId);
+    } else {
+      next = [...formats, fmtId];
+    }
+    setFormats(next);
+    if (next.includes('reel') && languages.length > 1) {
+      setLanguages([languages.includes('hi') ? 'hi' : languages[0]]);
     }
   }
 
@@ -70,8 +85,15 @@ export default function InputPanel({ onGenerate, loading }) {
 
   function handleSubmit(e) {
     e.preventDefault();
-    const activeReelLang = languages.includes(reelLanguage) ? reelLanguage : languages[0];
-    onGenerate({ inputType, text, file, languages, reelLanguage: activeReelLang, audience, formats });
+    onGenerate({
+      inputType,
+      text,
+      file,
+      languages,
+      reelLanguage: reelEnabled ? languages[0] : undefined,
+      audience,
+      formats,
+    });
   }
 
   return (
@@ -175,7 +197,7 @@ export default function InputPanel({ onGenerate, loading }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            2. Languages
+            2. {reelEnabled ? 'Language (1 for Reel)' : 'Languages'}
           </span>
           <div className="mt-2 flex flex-wrap gap-2">
             {[
@@ -186,7 +208,7 @@ export default function InputPanel({ onGenerate, loading }) {
               <button
                 key={l.id}
                 type="button"
-                onClick={() => toggleItem(languages, setLanguages, l.id)}
+                onClick={() => handleLanguageClick(l.id)}
                 className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
                   languages.includes(l.id)
                     ? 'border-amber-400 bg-amber-400/20 text-amber-200'
@@ -229,7 +251,7 @@ export default function InputPanel({ onGenerate, loading }) {
             <button
               key={f.id}
               type="button"
-              onClick={() => toggleItem(formats, setFormats, f.id)}
+              onClick={() => handleFormatToggle(f.id)}
               className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
                 formats.includes(f.id)
                   ? 'border-emerald-400 bg-emerald-400/15 text-emerald-200'
@@ -240,30 +262,6 @@ export default function InputPanel({ onGenerate, loading }) {
             </button>
           ))}
         </div>
-
-        {formats.includes('reel') && (
-          <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs text-slate-400">
-              Reel Voiceover Language <span className="text-slate-500">(1 at a time to save TTS quota)</span>:
-            </span>
-            <div className="flex gap-1.5">
-              {languages.map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  onClick={() => setReelLanguage(l)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-bold uppercase ${
-                    (languages.includes(reelLanguage) ? reelLanguage : languages[0]) === l
-                      ? 'bg-emerald-400 text-slate-950'
-                      : 'bg-slate-900 text-slate-300 border border-slate-700'
-                  }`}
-                >
-                  {l === 'hi' ? 'हिन्दी' : l === 'ta' ? 'தமிழ்' : 'EN'}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
 
       <button

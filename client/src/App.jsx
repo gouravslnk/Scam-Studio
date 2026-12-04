@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ShieldAlert } from 'lucide-react';
+import { PhoneCall, ShieldAlert } from 'lucide-react';
 import InputPanel from './components/InputPanel.jsx';
 import PreviewTabs from './components/PreviewTabs.jsx';
 import ShareActions from './components/ShareActions.jsx';
@@ -87,7 +87,11 @@ export default function App() {
             </div>
           </div>
 
-          <div className="text-xs">
+          <div className="flex items-center gap-2.5 text-xs">
+            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-amber-200 font-semibold">
+              <PhoneCall className="h-3.5 w-3.5" />
+              1930 • cybercrime.gov.in • Chakshu
+            </span>
             {health?.ok ? (
               <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-emerald-300 font-semibold">
                 API Ready
@@ -109,6 +113,27 @@ export default function App() {
               {error}
             </div>
           )}
+
+          <aside className="rounded-2xl border border-amber-400/30 bg-slate-900/90 p-4 space-y-2.5">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300">
+              <PhoneCall className="h-4 w-4" />
+              Official India Cyber Help &amp; Legal Info
+            </div>
+            <ul className="space-y-1.5 text-xs text-slate-300">
+              <li>
+                <strong className="text-white">Call 1930:</strong> National Cybercrime Helpline (24×7 financial fraud reporting)
+              </li>
+              <li>
+                <strong className="text-white">cybercrime.gov.in:</strong> Official National Cyber Crime Reporting Portal
+              </li>
+              <li>
+                <strong className="text-white">Chakshu (sancharsaathi.gov.in):</strong> Report suspected fraud calls, SMS &amp; WhatsApp
+              </li>
+            </ul>
+            <p className="text-[11px] text-slate-400 border-t border-slate-800 pt-2">
+              Awareness only — never share OTP, PIN, or CVV. Personal numbers, UPI IDs &amp; links are scrubbed automatically.
+            </p>
+          </aside>
         </div>
 
         <div className="lg:col-span-7 space-y-4">
