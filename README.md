@@ -1,7 +1,6 @@
 # EnfoldAI Scam Studio
 
 > **Make the warning travel faster than the scam.**  
-> Built from scratch for the **EnfoldAI Hackathon (JIIT Noida) — Scam Studio Track**.
 
 **EnfoldAI Scam Studio** automatically turns any scam example or story into shareable, accessible, **EnfoldAI**-branded awareness media in **English and Hindi** (plus **Tamil** bonus) with **zero manual editing**.
 
