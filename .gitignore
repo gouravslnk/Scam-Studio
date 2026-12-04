@@ -1,0 +1,16 @@
+# Dependencies & build artifacts
+node_modules/
+client/dist/
+server/outputs/*
+!server/outputs/.gitkeep
+
+# Secrets & local env
+.env
+server/.env
+client/.env
+*.local
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
