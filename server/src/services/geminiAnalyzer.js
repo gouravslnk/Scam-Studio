@@ -141,14 +141,25 @@ STRICT ACCURACY & SAFETY RULES:
 
 export function getModelCandidates() {
   const primary = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
-  const fallbacks = (
+  const envFallbacks = (
     process.env.GEMINI_MODEL_FALLBACKS ||
-    'gemini-3.5-flash-lite,gemini-flash-latest,gemini-3-flash-preview'
+    'gemini-3.5-flash-lite,gemini-3.6-flash,gemini-3-flash-preview'
   )
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
-  return [...new Set([primary, ...fallbacks])];
+
+  const builtInFallbacks = [
+    'gemini-3.5-flash',
+    'gemini-3.5-flash-lite',
+    'gemini-3.6-flash',
+    'gemini-3-flash-preview',
+    'gemini-flash-latest',
+  ];
+
+  return [...new Set([primary, ...envFallbacks, ...builtInFallbacks])].filter(
+    (m) => m !== 'gemini-2.5-flash'
+  );
 }
 
 export async function analyzeScamInput({
