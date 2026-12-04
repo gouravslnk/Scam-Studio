@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B" />
+      <stop offset="100%" stop-color="#020617" />
+    </linearGradient>
+    <linearGradient id="gold" x1="30" y1="22" x2="98" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047" />
+      <stop offset="55%" stop-color="#FBBF24" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+  </defs>
+
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)" stroke="#FBBF24" stroke-width="5" />
+
+  <!-- Shield body -->
+  <path
+    d="M64 21L97 33V60.5C97 82.8 83 99.6 64 107C45 99.6 31 82.8 31 60.5V33L64 21Z"
+    fill="url(#gold)"
+  />
+
+  <!-- Inner shield cut & studio alert spark -->
+  <path
+    d="M64 31L88 39.8V60.2C88 77.2 77.6 90.4 64 96.8C50.4 90.4 40 77.2 40 60.2V39.8L64 31Z"
+    fill="#0F172A"
+  />
+
+  <!-- Broadcast / awareness wave + alert mark -->
+  <path d="M64 43V65" stroke="#FBBF24" stroke-width="8" stroke-linecap="round" />
+  <circle cx="64" cy="79" r="5" fill="#FBBF24" />
+  <path d="M47 51C44.5 55.5 44.5 63.5 47 68" stroke="#FDE047" stroke-width="4" stroke-linecap="round" opacity="0.85" />
+  <path d="M81 51C83.5 55.5 83.5 63.5 81 68" stroke="#FDE047" stroke-width="4" stroke-linecap="round" opacity="0.85" />
+</svg>

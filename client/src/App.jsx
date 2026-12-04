@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { PhoneCall, ShieldAlert, ChevronDown, ChevronUp } from 'lucide-react';
+import { PhoneCall, ChevronDown, ChevronUp } from 'lucide-react';
 import InputPanel from './components/InputPanel.jsx';
 import PreviewTabs from './components/PreviewTabs.jsx';
 import ShareActions from './components/ShareActions.jsx';
@@ -74,13 +74,11 @@ export default function App() {
     <div className="min-h-screen bg-slate-950 text-slate-100 pb-20">
       <header className="border-b border-slate-800 bg-slate-950/90 sticky top-0 z-20 backdrop-blur">
         <div className="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="rounded-xl bg-amber-400 p-2 text-slate-950">
-              <ShieldAlert className="h-5 w-5" />
-            </div>
+          <div className="flex items-center gap-3">
+            <img src="/logo.svg" alt="Scam Studio logo" className="h-9 w-9 rounded-xl shadow-md" />
             <div>
               <h1 className="text-base font-extrabold tracking-tight text-white">
-                EnfoldAI <span className="text-amber-400">Scam Studio</span>
+                Scam <span className="text-amber-400">Studio</span>
               </h1>
               <p className="text-[11px] text-slate-400">
                 Make the warning travel faster than the scam
