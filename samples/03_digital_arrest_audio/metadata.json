@@ -1,0 +1,207 @@
+{
+  "slug": "03_digital_arrest_audio",
+  "inputType": "audio",
+  "modelUsed": "gemini-3.5-flash",
+  "analysis": {
+    "scam_type": "Digital Arrest",
+    "target_audience": "Senior citizens and older adults",
+    "warning_signs": [
+      "Threats of arrest over video calls",
+      "Demands for money to clear legal charges",
+      "Pressure to stay continuously on video call"
+    ],
+    "what_to_do": [
+      "Call 1930 (Cyber Helpline)",
+      "Report at cybercrime.gov.in",
+      "Flag calls/SMS on Chakshu (sancharsaathi.gov.in)"
+    ],
+    "languages": {
+      "en": {
+        "lang": "en",
+        "hook": "Got a video call from police?",
+        "scam_label": "Digital Arrest Scam",
+        "target_audience_label": "Senior citizens and families",
+        "warning_signs": [
+          "Demands to stay on video call",
+          "Threats of immediate arrest",
+          "Demands for money transfer"
+        ],
+        "what_to_do": [
+          "Call 1930 (Cyber Helpline)",
+          "Report at cybercrime.gov.in",
+          "Flag calls/SMS on Chakshu (sancharsaathi.gov.in)"
+        ],
+        "carousel_slides": [
+          {
+            "title": "Scam Alert",
+            "body": "Got a video call from police?",
+            "icon": "alert"
+          },
+          {
+            "title": "Stay Calm",
+            "body": "Scammers create fake fear to panic you.",
+            "icon": "shield"
+          },
+          {
+            "title": "Never Pay",
+            "body": "Real police never demand online money transfers.",
+            "icon": "money"
+          },
+          {
+            "title": "Disconnect Call",
+            "body": "Cut suspicious video calls immediately.",
+            "icon": "phone"
+          },
+          {
+            "title": "Inform Family",
+            "body": "Talk to family before taking any action.",
+            "icon": "lock"
+          },
+          {
+            "title": "Help",
+            "body": "Call 1930, cybercrime.gov.in, or Chakshu on sancharsaathi.gov.in.",
+            "icon": "phone",
+            "isOfficialHelp": true
+          }
+        ],
+        "poster": {
+          "headline": "Beware of Digital Arrest Scams",
+          "subhead": "Real police never arrest over video calls",
+          "warnings": [
+            "Never pay money to stop legal action.",
+            "Disconnect fake police video calls immediately.",
+            "Always discuss suspicious calls with family."
+          ],
+          "official_label": "REPORT IMMEDIATELY",
+          "official_lines": [
+            "Call 1930 (Cyber Helpline)",
+            "Report at cybercrime.gov.in",
+            "Flag calls/SMS on Chakshu (sancharsaathi.gov.in)"
+          ]
+        },
+        "reel_scenes": [
+          {
+            "narration": "Did someone claiming to be police call you on video?",
+            "caption": "Fake police video call scam",
+            "visualTag": "phone"
+          },
+          {
+            "narration": "Remember that police never interrogate or arrest anyone over video call.",
+            "caption": "Police never arrest on video call",
+            "visualTag": "badge"
+          },
+          {
+            "narration": "Scammers threaten legal action to demand immediate money transfers.",
+            "caption": "Never transfer money to callers",
+            "visualTag": "money"
+          },
+          {
+            "narration": "Stay safe by disconnecting the call and talking to family.",
+            "caption": "Disconnect call and inform family",
+            "visualTag": "shield"
+          },
+          {
+            "narration": "Stay safe. Report scam calls on Chakshu and dial 1930 or visit cybercrime.gov.in.",
+            "caption": "Dial 1930 | cybercrime.gov.in | Chakshu",
+            "visualTag": "helpline",
+            "isOfficialHelp": true
+          }
+        ],
+        "alt_text": "Educational scam alert explaining digital arrest frauds where scammers pretend to be police over video call to demand money. Real police never arrest anyone over video call."
+      },
+      "hi": {
+        "lang": "hi",
+        "hook": "क्या पुलिस का वीडियो कॉल आया?",
+        "scam_label": "डिजिटल अरेस्ट फ्रॉड",
+        "target_audience_label": "वरिष्ठ नागरिक और परिवार",
+        "warning_signs": [
+          "वीडियो कॉल पर रहने का दबाव",
+          "तुरंत गिरफ्तारी का नकली डर",
+          "केस बंद करने के लिए पैसे मांगना"
+        ],
+        "what_to_do": [
+          "हेल्पलाइन 1930 पर कॉल करें",
+          "cybercrime.gov.in पर रिपोर्ट करें",
+          "चक्षु (sancharsaathi.gov.in) पर संदिग्ध कॉल/SMS बताएं"
+        ],
+        "carousel_slides": [
+          {
+            "title": "सावधान!",
+            "body": "क्या पुलिस का वीडियो कॉल आया?",
+            "icon": "alert"
+          },
+          {
+            "title": "डरें नहीं",
+            "body": "ठग आपको डराकर पैसे ऐंठते हैं।",
+            "icon": "shield"
+          },
+          {
+            "title": "पैसे न दें",
+            "body": "सरकारी अधिकारी ऑनलाइन पैसे नहीं मांगते।",
+            "icon": "money"
+          },
+          {
+            "title": "फोन काटें",
+            "body": "ऐसे किसी भी वीडियो कॉल को तुरंत काटें।",
+            "icon": "phone"
+          },
+          {
+            "title": "बात करें",
+            "body": "कोई कदम उठाने से पहले परिवार को बताएं।",
+            "icon": "lock"
+          },
+          {
+            "title": "मदद",
+            "body": "1930 कॉल करें, cybercrime.gov.in या चक्षु (sancharsaathi.gov.in) पर बताएं।",
+            "icon": "phone",
+            "isOfficialHelp": true
+          }
+        ],
+        "poster": {
+          "headline": "डिजिटल अरेस्ट के धोखे से बचें",
+          "subhead": "असली पुलिस कभी वीडियो कॉल पर अरेस्ट नहीं करती",
+          "warnings": [
+            "केस खत्म करने के लिए पैसे कभी न भेजें।",
+            "नकली पुलिस का वीडियो कॉल तुरंत काट दें।",
+            "शक होने पर हमेशा अपने परिवार को बताएं।"
+          ],
+          "official_label": "तुरंत शिकायत करें",
+          "official_lines": [
+            "हेल्पलाइन 1930 पर कॉल करें",
+            "cybercrime.gov.in पर रिपोर्ट करें",
+            "चक्षु (sancharsaathi.gov.in) पर संदिग्ध कॉल/SMS बताएं"
+          ]
+        },
+        "reel_scenes": [
+          {
+            "narration": "क्या किसी अनजान व्यक्ति ने पुलिस बनकर आपको वीडियो कॉल किया?",
+            "caption": "नकली पुलिस वीडियो कॉल से सावधान",
+            "visualTag": "phone"
+          },
+          {
+            "narration": "याद रखें कि असली पुलिस कभी भी वीडियो कॉल पर पूछताछ नहीं करती।",
+            "caption": "पुलिस वीडियो कॉल पर अरेस्ट नहीं करती",
+            "visualTag": "badge"
+          },
+          {
+            "narration": "धोखेबाज़ कानूनी कार्रवाई का डर दिखाकर आपसे तुरंत पैसे मांगते हैं।",
+            "caption": "अनजान कॉल पर पैसे कभी न भेजें",
+            "visualTag": "money"
+          },
+          {
+            "narration": "सुरक्षित रहने के लिए कॉल काटें और अपने परिवार को जानकारी दें।",
+            "caption": "फोन काटकर परिवार से बात करें",
+            "visualTag": "shield"
+          },
+          {
+            "narration": "सतर्क रहें। संदिग्ध कॉल की शिकायत चक्षु पर करें और तुरंत 1930 या cybercrime.gov.in पर रिपोर्ट करें।",
+            "caption": "1930 पर कॉल करें | cybercrime.gov.in | चक्षु",
+            "visualTag": "helpline",
+            "isOfficialHelp": true
+          }
+        ],
+        "alt_text": "डिजिटल अरेस्ट घोटाले की चेतावनी। धोखेबाज़ पुलिस बनकर वीडियो कॉल पर पैसे मांगते हैं। याद रखें असली पुलिस वीडियो कॉल पर गिरफ्तार नहीं करती।"
+      }
+    }
+  }
+}

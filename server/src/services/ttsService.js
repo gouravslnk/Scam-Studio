@@ -22,16 +22,18 @@ function buildWavHeader(pcmLength, sampleRate = 24000, channels = 1, bitsPerSamp
   return header;
 }
 
+const exhaustedDailyModels = new Set();
+
 export function getTtsModelCandidates() {
-  const primary = process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts';
+  const primary = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
   const fallbacks = (
     process.env.GEMINI_TTS_MODEL_FALLBACKS ||
-    'gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts'
+    'gemini-3.1-flash-tts-preview,gemini-3.8-flash-tts'
   )
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
-  return [...new Set([primary, ...fallbacks])];
+  return [...new Set([primary, ...fallbacks])].filter((m) => !exhaustedDailyModels.has(m));
 }
 
 export async function synthesizeSpeechToWav({ text, lang = 'en', outPath }) {
@@ -40,15 +42,15 @@ export async function synthesizeSpeechToWav({ text, lang = 'en', outPath }) {
     throw new Error('GEMINI_API_KEY is not configured');
   }
 
-  const ai = new GoogleGenAI({ apiKey });
+  const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: 30000 } });
   const voiceName = lang === 'hi' ? 'Kore' : 'Aoede';
   const languageCode = lang === 'hi' ? 'hi-IN' : lang === 'ta' ? 'ta-IN' : 'en-IN';
   const promptText =
     lang === 'hi'
-      ? `Read clearly and calmly in natural Indian Hindi: ${text}`
+      ? `${text}`
       : lang === 'ta'
-        ? `Read clearly and calmly in natural Tamil: ${text}`
-        : `Read clearly and calmly in natural Indian English: ${text}`;
+        ? `${text}`
+        : `${text}`;
 
   const candidates = getTtsModelCandidates();
   let lastError;
@@ -92,6 +94,9 @@ export async function synthesizeSpeechToWav({ text, lang = 'en', outPath }) {
       return { path: outPath, durationSec, modelUsed: model };
     } catch (err) {
       lastError = err;
+      if (String(err.message).includes('GenerateRequestsPerDay')) {
+        exhaustedDailyModels.add(model);
+      }
       console.warn(`[ttsService] model "${model}" failed: ${err.message}`);
     }
   }

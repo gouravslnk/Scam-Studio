@@ -1,0 +1,207 @@
+{
+  "slug": "02_fake_courier_qr_image",
+  "inputType": "image",
+  "modelUsed": "gemini-3.5-flash",
+  "analysis": {
+    "scam_type": "Courier & QR Payment Scam",
+    "target_audience": "Small Shopkeepers & Merchants",
+    "warning_signs": [
+      "Urgent demand to pay small clearance fee",
+      "Scanning QR code requested for delivery",
+      "Strict deadline creating artificial panic"
+    ],
+    "what_to_do": [
+      "Call 1930 (Cyber Helpline)",
+      "Report at cybercrime.gov.in",
+      "Flag calls/SMS on Chakshu (sancharsaathi.gov.in)"
+    ],
+    "languages": {
+      "en": {
+        "lang": "en",
+        "hook": "Did you receive a fake parcel alert?",
+        "scam_label": "Courier QR Scam",
+        "target_audience_label": "Shopkeepers and Merchants",
+        "warning_signs": [
+          "Urgent demand to pay small delivery fee",
+          "Unknown QR code for unexpected parcel",
+          "Pressure to pay within short deadline"
+        ],
+        "what_to_do": [
+          "Call 1930 (Cyber Helpline)",
+          "Report at cybercrime.gov.in",
+          "Flag calls/SMS on Chakshu (sancharsaathi.gov.in)"
+        ],
+        "carousel_slides": [
+          {
+            "title": "Scam Alert",
+            "body": "Did you receive a fake parcel alert?",
+            "icon": "alert"
+          },
+          {
+            "title": "Small Fee",
+            "body": "They ask for small fake fees.",
+            "icon": "money"
+          },
+          {
+            "title": "QR Risk",
+            "body": "Scanning QR can drain your account.",
+            "icon": "qr"
+          },
+          {
+            "title": "False Urgency",
+            "body": "Fake deadline creates sudden panic.",
+            "icon": "clock"
+          },
+          {
+            "title": "Stay Safe",
+            "body": "Never scan QR codes to receive money.",
+            "icon": "shield"
+          },
+          {
+            "title": "Help",
+            "body": "Call 1930, cybercrime.gov.in, or Chakshu on sancharsaathi.gov.in.",
+            "icon": "phone",
+            "isOfficialHelp": true
+          }
+        ],
+        "poster": {
+          "headline": "Beware of Fake Parcel QR Scams",
+          "subhead": "Do not scan unknown QR codes for delivery.",
+          "warnings": [
+            "Courier companies never demand QR code payment via SMS.",
+            "Check parcel status only on official courier apps.",
+            "Never scan any QR code to receive money."
+          ],
+          "official_label": "REPORT IMMEDIATELY",
+          "official_lines": [
+            "Call 1930 (Cyber Helpline)",
+            "Report at cybercrime.gov.in",
+            "Flag calls/SMS on Chakshu (sancharsaathi.gov.in)"
+          ]
+        },
+        "reel_scenes": [
+          {
+            "narration": "Got a message saying your parcel is held for a small fee?",
+            "caption": "Fake Parcel Alert",
+            "visualTag": "alert"
+          },
+          {
+            "narration": "Scammers create fake urgency to make you scan a dangerous QR code.",
+            "caption": "Urgency Trap",
+            "visualTag": "clock"
+          },
+          {
+            "narration": "Scanning a QR code always sends money out of your account.",
+            "caption": "QR Code Risk",
+            "visualTag": "qr"
+          },
+          {
+            "narration": "Always check your orders directly on the official app or website.",
+            "caption": "Verify Official App",
+            "visualTag": "shield"
+          },
+          {
+            "narration": "Stay safe. Report scam calls on Chakshu and dial 1930 or visit cybercrime.gov.in.",
+            "caption": "Dial 1930 | cybercrime.gov.in | Chakshu",
+            "visualTag": "helpline",
+            "isOfficialHelp": true
+          }
+        ],
+        "alt_text": "Warning poster explaining fake courier parcel QR payment scams targeting shopkeepers and how to stay safe."
+      },
+      "hi": {
+        "lang": "hi",
+        "hook": "क्या आपको मिला नकली कूरियर मैसेज?",
+        "scam_label": "कूरियर क्यूआर घोटाला",
+        "target_audience_label": "छोटे व्यापारी और दुकानदार",
+        "warning_signs": [
+          "पार्सल शुल्क के नाम पर तुरंत पैसे मांगना",
+          "क्यूआर कोड स्कैन करने का दबाव बनाना",
+          "कम समय की झूठी चेतावनी देना"
+        ],
+        "what_to_do": [
+          "हेल्पलाइन 1930 पर कॉल करें",
+          "cybercrime.gov.in पर रिपोर्ट करें",
+          "चक्षु (sancharsaathi.gov.in) पर संदिग्ध कॉल/SMS बताएं"
+        ],
+        "carousel_slides": [
+          {
+            "title": "सावधान!",
+            "body": "क्या आपको मिला नकली कूरियर मैसेज?",
+            "icon": "alert"
+          },
+          {
+            "title": "छोटा शुल्क",
+            "body": "कम पैसे मांगकर भरोसा जीतते हैं।",
+            "icon": "money"
+          },
+          {
+            "title": "क्यूआर खतरा",
+            "body": "क्यूआर स्कैन से खाता खाली हो सकता है।",
+            "icon": "qr"
+          },
+          {
+            "title": "झूठी जल्दी",
+            "body": "डर दिखाकर तुरंत पैसे मांगते हैं।",
+            "icon": "clock"
+          },
+          {
+            "title": "सावधान रहें",
+            "body": "पैसे लेने के लिए क्यूआर न स्कैन करें।",
+            "icon": "shield"
+          },
+          {
+            "title": "मदद",
+            "body": "1930 कॉल करें, cybercrime.gov.in या चक्षु (sancharsaathi.gov.in) पर बताएं।",
+            "icon": "phone",
+            "isOfficialHelp": true
+          }
+        ],
+        "poster": {
+          "headline": "कूरियर और क्यूआर घोटाले से बचें",
+          "subhead": "अंजान क्यूआर कोड कभी स्कैन न करें।",
+          "warnings": [
+            "कूरियर कंपनियां मैसेज में क्यूआर भुगतान नहीं मांगतीं।",
+            "पार्सल की जानकारी केवल आधिकारिक ऐप पर जांचें।",
+            "पैसे प्राप्त करने के लिए क्यूआर स्कैन न करें।"
+          ],
+          "official_label": "तुरंत शिकायत करें",
+          "official_lines": [
+            "हेल्पलाइन 1930 पर कॉल करें",
+            "cybercrime.gov.in पर रिपोर्ट करें",
+            "चक्षु (sancharsaathi.gov.in) पर संदिग्ध कॉल/SMS बताएं"
+          ]
+        },
+        "reel_scenes": [
+          {
+            "narration": "क्या आपके पास पार्सल रोकने का झूठा मैसेज आया है?",
+            "caption": "नकली कूरियर मैसेज",
+            "visualTag": "alert"
+          },
+          {
+            "narration": "ठग आपको डराकर तुरंत क्यूआर कोड स्कैन करने को कहते हैं।",
+            "caption": "झूठी जल्दी का जाल",
+            "visualTag": "clock"
+          },
+          {
+            "narration": "याद रखें क्यूआर कोड स्कैन करने से पैसे कटते हैं।",
+            "caption": "क्यूआर कोड खतरा",
+            "visualTag": "qr"
+          },
+          {
+            "narration": "हमेशा अपनी डिलीवरी की जांच कंपनी की असली वेबसाइट पर करें।",
+            "caption": "असली ऐप पर जांचें",
+            "visualTag": "shield"
+          },
+          {
+            "narration": "सतर्क रहें। संदिग्ध कॉल की शिकायत चक्षु पर करें और तुरंत 1930 या cybercrime.gov.in पर रिपोर्ट करें।",
+            "caption": "1930 पर कॉल करें | cybercrime.gov.in | चक्षु",
+            "visualTag": "helpline",
+            "isOfficialHelp": true
+          }
+        ],
+        "alt_text": "दुकानदारों के लिए कूरियर पार्सल क्यूआर स्कैम की चेतावनी और सुरक्षा के उपाय।"
+      }
+    }
+  }
+}

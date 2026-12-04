@@ -1,0 +1,207 @@
+{
+  "slug": "01_fake_kyc_sms",
+  "inputType": "text",
+  "modelUsed": "gemini-3.5-flash",
+  "analysis": {
+    "scam_type": "Fake KYC SMS",
+    "target_audience": "Bank account holders and online banking users in India",
+    "warning_signs": [
+      "Urgent threats of immediate account suspension",
+      "Requests to share OTP or password over phone",
+      "Suspicious website links sent via SMS"
+    ],
+    "what_to_do": [
+      "Call 1930 (Cyber Helpline)",
+      "Report at cybercrime.gov.in",
+      "Flag calls/SMS on Chakshu (sancharsaathi.gov.in)"
+    ],
+    "languages": {
+      "en": {
+        "lang": "en",
+        "hook": "Is your bank account closing tonight? Stop!",
+        "scam_label": "Fake Bank KYC Scam",
+        "target_audience_label": "Bank account holders in India",
+        "warning_signs": [
+          "Threats of immediate account blocking",
+          "Requests for OTP or password",
+          "Unofficial SMS web links"
+        ],
+        "what_to_do": [
+          "Call 1930 (Cyber Helpline)",
+          "Report at cybercrime.gov.in",
+          "Flag calls/SMS on Chakshu (sancharsaathi.gov.in)"
+        ],
+        "carousel_slides": [
+          {
+            "title": "Scam Alert",
+            "body": "Is your bank account closing tonight? Stop!",
+            "icon": "alert"
+          },
+          {
+            "title": "Fake Links",
+            "body": "Do not click unverified links in SMS.",
+            "icon": "link"
+          },
+          {
+            "title": "Keep Secrets",
+            "body": "Never share OTP or PIN with callers.",
+            "icon": "lock"
+          },
+          {
+            "title": "Verify First",
+            "body": "Visit your local bank branch directly.",
+            "icon": "shield"
+          },
+          {
+            "title": "Stay Safe",
+            "body": "Ignore urgent SMS threats about account suspension.",
+            "icon": "badge"
+          },
+          {
+            "title": "Help",
+            "body": "Call 1930, cybercrime.gov.in, or Chakshu on sancharsaathi.gov.in.",
+            "icon": "phone",
+            "isOfficialHelp": true
+          }
+        ],
+        "poster": {
+          "headline": "Beware of Fake KYC Messages",
+          "subhead": "Banks never ask for OTP over phone",
+          "warnings": [
+            "Do not click unknown web links",
+            "Never share your OTP or password",
+            "Contact your nearest bank branch directly"
+          ],
+          "official_label": "REPORT IMMEDIATELY",
+          "official_lines": [
+            "Call 1930 (Cyber Helpline)",
+            "Report at cybercrime.gov.in",
+            "Flag calls/SMS on Chakshu (sancharsaathi.gov.in)"
+          ]
+        },
+        "reel_scenes": [
+          {
+            "narration": "Did you receive a message saying your bank account closes tonight?",
+            "caption": "Fake bank account suspension message",
+            "visualTag": "alert"
+          },
+          {
+            "narration": "Scammers use fake links to steal your bank details and money.",
+            "caption": "Never click suspicious SMS links",
+            "visualTag": "link"
+          },
+          {
+            "narration": "Remember that real bank officials never ask for your OTP.",
+            "caption": "Never share your secret OTP",
+            "visualTag": "lock"
+          },
+          {
+            "narration": "Always check your account status directly with your local bank branch.",
+            "caption": "Verify directly with your bank",
+            "visualTag": "shield"
+          },
+          {
+            "narration": "Stay safe. Report scam calls on Chakshu and dial 1930 or visit cybercrime.gov.in.",
+            "caption": "Dial 1930 | cybercrime.gov.in | Chakshu",
+            "visualTag": "helpline",
+            "isOfficialHelp": true
+          }
+        ],
+        "alt_text": "Public awareness graphic warning against fake bank KYC SMS scams urging users not to share OTPs or click suspicious links."
+      },
+      "hi": {
+        "lang": "hi",
+        "hook": "क्या आपका बैंक खाता बंद होने वाला है?",
+        "scam_label": "नकली KYC मैसेज फ्रॉड",
+        "target_audience_label": "भारतीय बैंक खाताधारक",
+        "warning_signs": [
+          "खाता तुरंत बंद करने की धमकी",
+          "फोन पर OTP या पिन मांगना",
+          "SMS में आए संदिग्ध लिंक"
+        ],
+        "what_to_do": [
+          "हेल्पलाइन 1930 पर कॉल करें",
+          "cybercrime.gov.in पर रिपोर्ट करें",
+          "चक्षु (sancharsaathi.gov.in) पर संदिग्ध कॉल/SMS बताएं"
+        ],
+        "carousel_slides": [
+          {
+            "title": "सावधान!",
+            "body": "क्या आपका बैंक खाता बंद होने वाला है?",
+            "icon": "alert"
+          },
+          {
+            "title": "नकली लिंक",
+            "body": "SMS में आए अनजान लिंक न खोलें।",
+            "icon": "link"
+          },
+          {
+            "title": "OTP छिपाएं",
+            "body": "अपना OTP या पिन किसी को न दें।",
+            "icon": "lock"
+          },
+          {
+            "title": "सही तरीका",
+            "body": "अपनी बैंक शाखा में जाकर जांच करें।",
+            "icon": "shield"
+          },
+          {
+            "title": "सुरक्षित रहें",
+            "body": "डराने वाले मैसेज से सावधान रहें।",
+            "icon": "badge"
+          },
+          {
+            "title": "मदद",
+            "body": "1930 कॉल करें, cybercrime.gov.in या चक्षु (sancharsaathi.gov.in) पर बताएं।",
+            "icon": "phone",
+            "isOfficialHelp": true
+          }
+        ],
+        "poster": {
+          "headline": "नकली KYC मैसेज से रहें सावधान",
+          "subhead": "बैंक कभी फोन पर OTP नहीं मांगते",
+          "warnings": [
+            "SMS के किसी लिंक पर क्लिक न करें",
+            "अपना OTP या पासवर्ड कभी शेयर न करें",
+            "सत्यापन के लिए सीधे बैंक शाखा जाएं"
+          ],
+          "official_label": "तुरंत शिकायत करें",
+          "official_lines": [
+            "हेल्पलाइन 1930 पर कॉल करें",
+            "cybercrime.gov.in पर रिपोर्ट करें",
+            "चक्षु (sancharsaathi.gov.in) पर संदिग्ध कॉल/SMS बताएं"
+          ]
+        },
+        "reel_scenes": [
+          {
+            "narration": "क्या आपको बैंक खाता आज रात बंद होने का मैसेज आया है?",
+            "caption": "खाता बंद होने का फर्जी मैसेज",
+            "visualTag": "alert"
+          },
+          {
+            "narration": "ठग आपको डराकर नकली लिंक के जरिए आपकी बैंकिंग जानकारी चुराते हैं।",
+            "caption": "नकली बैंक लिंक न खोलें",
+            "visualTag": "link"
+          },
+          {
+            "narration": "याद रखें, कोई भी असली बैंक फोन पर आपसे OTP नहीं मांगता।",
+            "caption": "अपना OTP कभी न बताएं",
+            "visualTag": "lock"
+          },
+          {
+            "narration": "किसी भी संदेह पर सीधे अपनी नजदीकी बैंक शाखा जाकर पता करें।",
+            "caption": "सीधे बैंक शाखा से संपर्क करें",
+            "visualTag": "shield"
+          },
+          {
+            "narration": "सतर्क रहें। संदिग्ध कॉल की शिकायत चक्षु पर करें और तुरंत 1930 या cybercrime.gov.in पर रिपोर्ट करें।",
+            "caption": "1930 पर कॉल करें | cybercrime.gov.in | चक्षु",
+            "visualTag": "helpline",
+            "isOfficialHelp": true
+          }
+        ],
+        "alt_text": "नकली बैंक KYC SMS फ्रॉड के प्रति जागरूकता चेतावनी, जिसमें OTP न देने और लिंक पर न क्लिक करने की सलाह दी गई है।"
+      }
+    }
+  }
+}

@@ -32,8 +32,8 @@ function buildLanguagePackSchema(lang) {
         items: {
           type: Type.OBJECT,
           properties: {
-            title: { type: Type.STRING, description: `2-4 word slide heading in ${lang}` },
-            body: { type: Type.STRING, description: `One clear idea, strictly <= 10 words in ${lang}` },
+            title: { type: Type.STRING, description: `Short 2-word slide heading in ${lang}` },
+            body: { type: Type.STRING, description: `One clear complete sentence, strictly <= 8 words in ${lang}` },
             icon: {
               type: Type.STRING,
               description: 'Pick one icon tag: alert, lock, link, phone, clock, shield, money, qr, badge',
@@ -140,8 +140,11 @@ STRICT ACCURACY & SAFETY RULES:
 }
 
 export function getModelCandidates() {
-  const primary = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
-  const fallbacks = (process.env.GEMINI_MODEL_FALLBACKS || 'gemini-3-flash-preview,gemini-2.5-flash')
+  const primary = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
+  const fallbacks = (
+    process.env.GEMINI_MODEL_FALLBACKS ||
+    'gemini-3.5-flash-lite,gemini-flash-latest,gemini-3-flash-preview'
+  )
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
@@ -161,7 +164,7 @@ export async function analyzeScamInput({
     throw new Error('GEMINI_API_KEY is not configured in server/.env');
   }
 
-  const ai = new GoogleGenAI({ apiKey });
+  const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: 30000 } });
   const parts = [];
 
   if (inputType === 'image' && fileBuffer) {

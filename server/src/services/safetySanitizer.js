@@ -1,7 +1,7 @@
 export const OFFICIAL_HELP = {
   en: {
-    slideTitle: 'Report & Get Help',
-    slideBody: 'Call 1930, visit cybercrime.gov.in, or report on Chakshu (sancharsaathi.gov.in).',
+    slideTitle: 'Help',
+    slideBody: 'Call 1930, cybercrime.gov.in, or Chakshu on sancharsaathi.gov.in.',
     posterLabel: 'REPORT IMMEDIATELY',
     posterLines: [
       'Call 1930 (Cyber Helpline)',
@@ -12,8 +12,8 @@ export const OFFICIAL_HELP = {
     reelCaption: 'Dial 1930 | cybercrime.gov.in | Chakshu',
   },
   hi: {
-    slideTitle: 'मदद और शिकायत',
-    slideBody: '1930 पर कॉल करें, cybercrime.gov.in या चक्षु (sancharsaathi.gov.in) पर रिपोर्ट करें।',
+    slideTitle: 'मदद',
+    slideBody: '1930 कॉल करें, cybercrime.gov.in या चक्षु (sancharsaathi.gov.in) पर बताएं।',
     posterLabel: 'तुरंत शिकायत करें',
     posterLines: [
       'हेल्पलाइन 1930 पर कॉल करें',
@@ -24,8 +24,8 @@ export const OFFICIAL_HELP = {
     reelCaption: '1930 पर कॉल करें | cybercrime.gov.in | चक्षु',
   },
   ta: {
-    slideTitle: 'உதவி மற்றும் புகார்',
-    slideBody: '1930 அழைக்கவும், cybercrime.gov.in அல்லது சக்ஷு (sancharsaathi.gov.in) தளத்தில் புகாரளிக்கவும்.',
+    slideTitle: 'உதவி',
+    slideBody: '1930, cybercrime.gov.in அல்லது சக்ஷு (sancharsaathi.gov.in) அணுகவும்.',
     posterLabel: 'உடனே புகாரளிக்கவும்',
     posterLines: [
       '1930 (சைபர் உதவி எண்) அழைக்கவும்',
@@ -158,7 +158,8 @@ export function sanitizeLanguagePack(pack = {}, lang = 'en') {
     .slice(0, 7)
     .map((slide, idx) => {
       const title = enforceMaxWords(sanitizeText(slide?.title || (idx === 0 ? hook : 'Warning Sign')), 5);
-      const body = enforceMaxWords(sanitizeText(slide?.body || ''), 12);
+      // The limit applies to the whole slide, including its heading.
+      const body = enforceMaxWords(sanitizeText(slide?.body || ''), Math.max(0, 12 - countWords(title)));
       const icon = sanitizeText(slide?.icon || 'alert');
       return {
         title: title || (idx === 0 ? 'Scam Alert' : 'Warning Sign'),
@@ -188,9 +189,10 @@ export function sanitizeLanguagePack(pack = {}, lang = 'en') {
 
   // Enforce slide 1 is hook
   if (hook) {
+    const hookTitle = lang === 'hi' ? 'सावधान!' : lang === 'ta' ? 'கவனம்!' : 'Scam Alert';
     contentSlides[0] = {
-      title: lang === 'hi' ? 'सावधान!' : lang === 'ta' ? 'கவனம்!' : 'Scam Alert',
-      body: enforceMaxWords(hook, 12),
+      title: hookTitle,
+      body: enforceMaxWords(hook, Math.max(0, 12 - countWords(hookTitle))),
       icon: 'alert',
     };
   }
@@ -199,7 +201,7 @@ export function sanitizeLanguagePack(pack = {}, lang = 'en') {
     ...contentSlides.slice(0, 7),
     {
       title: enforceMaxWords(official.slideTitle, 5),
-      body: enforceMaxWords(official.slideBody, 12),
+      body: enforceMaxWords(official.slideBody, Math.max(0, 12 - countWords(official.slideTitle))),
       icon: 'phone',
       isOfficialHelp: true,
     },

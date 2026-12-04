@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -70,7 +70,9 @@ function assertCleanMetadata(slug, analysis) {
 
 async function runSample(item) {
   const outDir = resolve(samplesDir, item.slug);
-  rmSync(outDir, { recursive: true, force: true });
+  if (process.env.REUSE_REELS !== '1') {
+    rmSync(outDir, { recursive: true, force: true });
+  }
   mkdirSync(outDir, { recursive: true });
 
   console.log(`\n=== Generating sample: ${item.slug} (${item.inputType}) ===`);
@@ -99,11 +101,16 @@ async function runSample(item) {
     }
 
     if (process.env.SKIP_REEL !== '1') {
-      try {
-        const reel = await buildReel({ pack, lang, outDir });
-        console.log(`  [reel ${lang}] ${reel.filename} (${reel.durationSec.toFixed(1)}s, ${Math.round(reel.bytes / 1024)} KB)`);
-      } catch (err) {
-        console.warn(`  [reel ${lang} skipped] ${err.message}`);
+      const expectedReelPath = resolve(outDir, `reel_${lang}.mp4`);
+      if (process.env.REUSE_REELS === '1' && existsSync(expectedReelPath)) {
+        console.log(`  [reel ${lang}] reused existing reel_${lang}.mp4`);
+      } else {
+        try {
+          const reel = await buildReel({ pack, lang, outDir });
+          console.log(`  [reel ${lang}] ${reel.filename} (${reel.durationSec.toFixed(1)}s, ${Math.round(reel.bytes / 1024)} KB)`);
+        } catch (err) {
+          console.warn(`  [reel ${lang} skipped] ${err.message}`);
+        }
       }
     }
   }
@@ -130,11 +137,13 @@ async function main() {
   };
 
   try {
-    await synthesizeSpeechToWav({
-      text: 'Hello, this is Officer Verma from Mumbai Crime Branch. A parcel with your Aadhaar has illegal items. Stay on this video call under digital arrest and transfer fifty thousand rupees to clear your case.',
-      lang: 'en',
-      outPath: digitalArrestAudioPath,
-    });
+    if (!existsSync(digitalArrestAudioPath)) {
+      await synthesizeSpeechToWav({
+        text: 'Hello, this is Officer Verma from Mumbai Crime Branch. A parcel with your Aadhaar has illegal items. Stay on this video call under digital arrest and transfer fifty thousand rupees to clear your case.',
+        lang: 'en',
+        outPath: digitalArrestAudioPath,
+      });
+    }
   } catch (err) {
     console.warn('[TTS input synthesis fallback to advisory text]', err.message);
     input3 = {

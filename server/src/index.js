@@ -63,7 +63,7 @@ app.get('/api/health', (_req, res) => {
     ok: true,
     service: 'EnfoldAI Scam Studio',
     geminiConfigured: Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'your_gemini_api_key_here'),
-    model: process.env.GEMINI_MODEL || 'gemini-3.8-flash',
+    model: process.env.GEMINI_MODEL || 'gemini-3.5-flash',
     ttsModel: process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts',
   });
 });
