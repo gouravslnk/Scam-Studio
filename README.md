@@ -85,5 +85,5 @@ npm run samples
 
 ## Deployment Architecture
 
-- **Backend (`/server` → Render Docker Web Service):** Uses [`server/Dockerfile`](server/Dockerfile) (`mcr.microsoft.com/playwright:v1.52.0-noble` + `ffmpeg` + `fonts-noto-core` + `fonts-noto-extra`). Set `GEMINI_API_KEY`, `CORS_ORIGIN`, and `PUBLIC_BASE_URL`.
+- **Backend (`/server` → Render Docker Web Service):** Uses [`server/Dockerfile`](server/Dockerfile) (`mcr.microsoft.com/playwright:v1.52.0-noble` + `ffmpeg` + `fonts-noto-core` + `fonts-noto-extra`). Set `GEMINI_API_KEY` and `PUBLIC_BASE_URL`. The Render Blueprint sets `CORS_ORIGIN=*` because this API is public and does not use cookie credentials; this permits the Vercel production and preview deployments to call it.
 - **Frontend (`/client` → Vercel):** Root directory `client`, framework `Vite`, set `VITE_API_URL` to the Render backend URL.
