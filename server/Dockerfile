@@ -1,14 +1,17 @@
-FROM mcr.microsoft.com/playwright:v1.52.0-noble
+FROM node:20-bookworm-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
     fonts-noto-core \
     fonts-noto-extra \
+    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
+
 COPY package*.json ./
-RUN npm ci --omit=dev
+RUN npm ci --omit=dev \
+    && npx playwright install --with-deps chromium
 
 COPY . .
 RUN mkdir -p outputs

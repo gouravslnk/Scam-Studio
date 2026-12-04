@@ -20,10 +20,18 @@ const samplesDir = resolve(__dirname, '../../samples');
 mkdirSync(outputsDir, { recursive: true });
 
 const app = express();
+app.set('trust proxy', 1);
 const port = Number(process.env.PORT || 4000);
 const corsOrigin = process.env.CORS_ORIGIN || '*';
 
-app.use(cors({ origin: corsOrigin === '*' ? true : corsOrigin.split(',').map((s) => s.trim()) }));
+app.use(
+  cors({
+    origin:
+      corsOrigin === '*'
+        ? true
+        : corsOrigin.split(',').map((s) => s.trim().replace(/\/+$/, '')),
+  })
+);
 app.use(express.json({ limit: '2mb' }));
 app.use('/outputs', express.static(outputsDir));
 app.use('/samples', express.static(samplesDir));

@@ -4,7 +4,7 @@ import InputPanel from './components/InputPanel.jsx';
 import PreviewTabs from './components/PreviewTabs.jsx';
 import ShareActions from './components/ShareActions.jsx';
 
-const API_BASE = import.meta.env.VITE_API_URL || '';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
 export default function App() {
   const [health, setHealth] = useState(null);
