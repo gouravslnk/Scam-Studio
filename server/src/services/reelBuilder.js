@@ -67,6 +67,9 @@ export async function buildReel({ pack, lang, outDir }) {
       lang,
       outPath: audioPath,
     });
+    if (tts.durationSec < 15 || tts.durationSec > 45) {
+      throw new Error(`Reel voiceover is ${tts.durationSec.toFixed(1)}s; the track requires 15–45 seconds.`);
+    }
 
     // 2. Render all caption frames via Playwright & split total duration proportionally
     const weights = scenes.map((s) => Math.max(8, s.narration.trim().length));
@@ -81,6 +84,7 @@ export async function buildReel({ pack, lang, outDir }) {
         total: scenes.length,
         scamLabel: pack.scam_label,
         lang,
+        audience: pack.audience,
       });
 
       const framePath = resolve(tmpDir, `frame_${i}.png`);

@@ -129,6 +129,7 @@ export function sanitizeText(raw = '') {
   // Remove explicit labelled person names ("Name: Ramesh Kumar", "Mr. Sharma")
   text = text.replace(/\b(?:Name|Caller|Agent|Officer)\s*:\s*[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2}/g, 'a caller');
   text = text.replace(/\b(?:Mr\.|Mrs\.|Ms\.|Shri|Smt\.?)\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2}/g, 'someone');
+  text = text.replace(/\b(?:police officer|officer|inspector|constable|sub-inspector)\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2}/gi, 'an official');
 
   // Remove unsafe scam-how-to or remote-app advice
   for (const pattern of UNSAFE_HOWTO_PATTERNS) {
@@ -147,8 +148,9 @@ export function sanitizeText(raw = '') {
   return text.replace(/\s+/g, ' ').trim();
 }
 
-export function sanitizeLanguagePack(pack = {}, lang = 'en') {
+export function sanitizeLanguagePack(pack = {}, lang = 'en', audience = 'general') {
   const official = OFFICIAL_HELP[lang] || OFFICIAL_HELP.en;
+  const slideWordLimit = audience === 'seniors' ? 9 : 12;
 
   const hook = enforceMaxWords(sanitizeText(pack.hook || ''), 10);
 
@@ -157,13 +159,16 @@ export function sanitizeLanguagePack(pack = {}, lang = 'en') {
   const contentSlides = rawSlides
     .slice(0, 7)
     .map((slide, idx) => {
-      const title = enforceMaxWords(sanitizeText(slide?.title || (idx === 0 ? hook : 'Warning Sign')), 5);
+      const fallbackTitle = idx === 0 ? 'Scam Alert' : 'Warning Sign';
+      const title = enforceMaxWords(sanitizeText(slide?.title || fallbackTitle), 5) || fallbackTitle;
       // The limit applies to the whole slide, including its heading.
-      const body = enforceMaxWords(sanitizeText(slide?.body || ''), Math.max(0, 12 - countWords(title)));
+      const bodyLimit = Math.max(0, slideWordLimit - countWords(title));
+      const fallbackBody = lang === 'hi' ? 'रुकें और पहले जांचें।' : 'Pause and verify first.';
+      const body = enforceMaxWords(sanitizeText(slide?.body || fallbackBody), bodyLimit);
       const icon = sanitizeText(slide?.icon || 'alert');
       return {
-        title: title || (idx === 0 ? 'Scam Alert' : 'Warning Sign'),
-        body: body || 'Stay alert and verify before acting.',
+        title,
+        body,
         icon,
       };
     })
@@ -184,7 +189,13 @@ export function sanitizeLanguagePack(pack = {}, lang = 'en') {
           { title: 'Skip Unknown Links', body: 'Never pay or log in via random links or QR.', icon: 'link' },
           { title: 'Verify Independently', body: 'Check only through the official app or helpline.', icon: 'shield' },
         ];
-    contentSlides.push(defaults[contentSlides.length % defaults.length]);
+    const fallback = defaults[contentSlides.length % defaults.length];
+    const fallbackTitle = enforceMaxWords(fallback.title, 5);
+    contentSlides.push({
+      ...fallback,
+      title: fallbackTitle,
+      body: enforceMaxWords(fallback.body, Math.max(0, slideWordLimit - countWords(fallbackTitle))),
+    });
   }
 
   // Enforce slide 1 is hook
@@ -192,7 +203,7 @@ export function sanitizeLanguagePack(pack = {}, lang = 'en') {
     const hookTitle = lang === 'hi' ? 'सावधान!' : lang === 'ta' ? 'கவனம்!' : 'Scam Alert';
     contentSlides[0] = {
       title: hookTitle,
-      body: enforceMaxWords(hook, Math.max(0, 12 - countWords(hookTitle))),
+      body: enforceMaxWords(hook, Math.max(0, slideWordLimit - countWords(hookTitle))),
       icon: 'alert',
     };
   }
@@ -201,7 +212,7 @@ export function sanitizeLanguagePack(pack = {}, lang = 'en') {
     ...contentSlides.slice(0, 7),
     {
       title: enforceMaxWords(official.slideTitle, 5),
-      body: enforceMaxWords(official.slideBody, Math.max(0, 12 - countWords(official.slideTitle))),
+    body: enforceMaxWords(official.slideBody, Math.max(0, 12 - countWords(official.slideTitle))),
       icon: 'phone',
       isOfficialHelp: true,
     },
@@ -243,10 +254,11 @@ export function sanitizeLanguagePack(pack = {}, lang = 'en') {
 
   return {
     lang,
+    audience,
     hook: hook || finalSlides[0].body,
     scam_label: enforceMaxWords(sanitizeText(pack.scam_label || 'Scam Warning'), 5),
     target_audience_label: sanitizeText(pack.target_audience_label || 'Everyone'),
-    warning_signs: (Array.isArray(pack.warning_signs) ? pack.warning_signs : warnings)
+    warning_signs: (Array.isArray(pack.warning_signs) && pack.warning_signs.length ? pack.warning_signs : warnings)
       .slice(0, 4)
       .map((w) => sanitizeText(w))
       .filter(Boolean),
@@ -267,7 +279,8 @@ export function sanitizeLanguagePack(pack = {}, lang = 'en') {
   };
 }
 
-export function sanitizeAnalysisResult(analysis = {}, languages = ['en', 'hi']) {
+export function sanitizeAnalysisResult(analysis = {}, languages = ['en', 'hi'], audience = 'general') {
+  const safeAudience = ['general', 'seniors', 'students', 'shopkeepers'].includes(audience) ? audience : 'general';
   const sanitized = {
     scam_type: sanitizeText(analysis.scam_type || 'Suspicious Scam'),
     target_audience: sanitizeText(analysis.target_audience || 'General public'),
@@ -281,7 +294,7 @@ export function sanitizeAnalysisResult(analysis = {}, languages = ['en', 'hi']) 
 
   for (const lang of languages) {
     const rawPack = analysis.languages?.[lang] || {};
-    sanitized.languages[lang] = sanitizeLanguagePack(rawPack, lang);
+    sanitized.languages[lang] = sanitizeLanguagePack(rawPack, lang, safeAudience);
   }
 
   return sanitized;

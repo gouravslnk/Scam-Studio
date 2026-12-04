@@ -14,6 +14,16 @@ export function getIconSvg(name = 'alert') {
   return SVG_ICONS[name] || SVG_ICONS.alert;
 }
 
+export function getAudienceStyle(audience = 'general') {
+  const styles = {
+    general: { ink: '#111827', accent: '#FBBF24', soft: '#FEF3C7', fontScale: 1 },
+    seniors: { ink: '#10243A', accent: '#FFD166', soft: '#FFF4CC', fontScale: 1.16 },
+    students: { ink: '#211A45', accent: '#67D7E8', soft: '#E5F8FB', fontScale: 1 },
+    shopkeepers: { ink: '#073B3A', accent: '#75D6C3', soft: '#E4F6F1', fontScale: 1.04 },
+  };
+  return styles[audience] || styles.general;
+}
+
 export function escapeHtml(str = '') {
   return String(str)
     .replace(/&/g, '&amp;')

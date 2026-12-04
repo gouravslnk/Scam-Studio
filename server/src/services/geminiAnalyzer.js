@@ -1,5 +1,5 @@
 import { GoogleGenAI, Type } from '@google/genai';
-import { sanitizeAnalysisResult } from './safetySanitizer.js';
+import { sanitizeAnalysisResult, sanitizeText } from './safetySanitizer.js';
 
 const AUDIENCE_GUIDANCE = {
   general: 'Indian families and WhatsApp users of all ages; clear, warm, practical tone.',
@@ -166,6 +166,7 @@ export async function analyzeScamInput({
 
   const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: 30000 } });
   const parts = [];
+  const safeText = sanitizeText(text);
 
   if (inputType === 'image' && fileBuffer) {
     parts.push({
@@ -177,8 +178,8 @@ export async function analyzeScamInput({
         data: fileBuffer.toString('base64'),
       },
     });
-    if (text?.trim()) {
-      parts.push({ text: `Additional context from user: ${text.trim()}` });
+    if (safeText) {
+      parts.push({ text: `Additional context from user: ${safeText}` });
     }
   } else if (inputType === 'audio' && fileBuffer) {
     parts.push({
@@ -190,15 +191,15 @@ export async function analyzeScamInput({
         data: fileBuffer.toString('base64'),
       },
     });
-    if (text?.trim()) {
-      parts.push({ text: `Additional context from user: ${text.trim()}` });
+    if (safeText) {
+      parts.push({ text: `Additional context from user: ${safeText}` });
     }
   } else {
-    if (!text?.trim()) {
+    if (!safeText) {
       throw new Error('Please provide scam text, news/advisory content, or an image/audio file.');
     }
     parts.push({
-      text: `Analyze this scam message, story, or advisory and generate the awareness packs:\n\n${text.trim()}`,
+      text: `Analyze this scam message, story, or advisory and generate the awareness packs:\n\n${safeText}`,
     });
   }
 
@@ -221,7 +222,7 @@ export async function analyzeScamInput({
       });
 
       const parsed = JSON.parse(response.text);
-      const safe = sanitizeAnalysisResult(parsed, languages);
+      const safe = sanitizeAnalysisResult(parsed, languages, audience);
       return { modelUsed: model, analysis: safe };
     } catch (err) {
       lastError = err;

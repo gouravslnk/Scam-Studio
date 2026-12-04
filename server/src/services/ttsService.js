@@ -1,6 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
 import { execFile } from 'node:child_process';
-import { statSync, writeFileSync } from 'node:fs';
+import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
@@ -136,21 +136,27 @@ async function synthesizeWindowsFallbackWav(text, outPath) {
   if (process.platform !== 'win32') return null;
   const safeText = String(text).replace(/'/g, "''").replace(/[\r\n]+/g, ' ');
   const psScript = `
-    Add-Type -AssemblyName System.Runtime.WindowsRuntime
-    $null = [Windows.Media.SpeechSynthesis.SpeechSynthesizer, Windows.Media.SpeechSynthesis, ContentType=WindowsRuntime]
-    $synth = New-Object Windows.Media.SpeechSynthesis.SpeechSynthesizer
-    $op = $synth.SynthesizeTextToStreamAsync('${safeText}')
-    $asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.IsGenericMethod })[0].MakeGenericMethod([Windows.Media.SpeechSynthesis.SpeechSynthesisStream])
-    $stream = $asTask.Invoke($null, @($op)).GetAwaiter().GetResult()
-    $reader = New-Object System.IO.BinaryReader($stream.AsStreamForRead())
-    $bytes = $reader.ReadBytes([int]$stream.Size)
-    [System.IO.File]::WriteAllBytes('${outPath.replace(/'/g, "''")}', $bytes)
+    Add-Type -AssemblyName System.Speech
+    $synth = New-Object System.Speech.Synthesis.SpeechSynthesizer
+    $synth.Rate = -1
+    $synth.SetOutputToWaveFile('${outPath.replace(/'/g, "''")}')
+    $synth.Speak('${safeText}')
+    $synth.Dispose()
   `;
   await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', psScript], {
     timeout: 20000,
   });
   const bytes = statSync(outPath).size;
-  const durationSec = Math.max(2.5, (bytes - 44) / (16000 * 2));
+  const wav = readFileSync(outPath);
+  const sampleRate = wav.readUInt32LE(24);
+  const channels = wav.readUInt16LE(22);
+  const bitsPerSample = wav.readUInt16LE(34);
+  const dataLength = wav.readUInt32LE(40);
+  const bytesPerSecond = sampleRate * channels * (bitsPerSample / 8);
+  if (wav.toString('ascii', 0, 4) !== 'RIFF' || wav.toString('ascii', 8, 12) !== 'WAVE' || !bytesPerSecond) {
+    throw new Error('Local speech synthesizer did not produce a valid PCM WAV file.');
+  }
+  const durationSec = Math.max(2.5, dataLength / bytesPerSecond);
   return { path: outPath, durationSec, modelUsed: 'windows-local-tts-fallback' };
 }
 

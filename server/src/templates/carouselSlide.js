@@ -1,4 +1,4 @@
-import { escapeHtml, getIconSvg, SHARED_FONT_HEAD } from './icons.js';
+import { escapeHtml, getAudienceStyle, getIconSvg, SHARED_FONT_HEAD } from './icons.js';
 
 export function renderCarouselSlideHtml({
   slide,
@@ -6,17 +6,20 @@ export function renderCarouselSlideHtml({
   total,
   scamLabel,
   lang = 'en',
+  audience = 'general',
 }) {
+  const style = getAudienceStyle(audience);
+  const font = (n) => `${Math.round(n * style.fontScale)}px`;
   const isFirst = index === 0;
   const isHelp = Boolean(slide.isOfficialHelp);
 
-  const bg = isHelp ? '#111827' : isFirst ? '#FEF3C7' : '#FFFFFF';
-  const textColor = isHelp ? '#FFFFFF' : '#111827';
-  const badgeBg = isHelp ? '#FBBF24' : '#111827';
-  const badgeText = isHelp ? '#111827' : '#FFFFFF';
-  const cardBorder = isHelp ? '#FBBF24' : '#111827';
-  const iconBg = isHelp ? '#1F2937' : '#FDE68A';
-  const iconColor = isHelp ? '#FBBF24' : '#111827';
+  const bg = isHelp ? style.ink : isFirst ? style.soft : '#FFFFFF';
+  const textColor = isHelp ? '#FFFFFF' : style.ink;
+  const badgeBg = isHelp ? style.accent : style.ink;
+  const badgeText = isHelp ? style.ink : '#FFFFFF';
+  const cardBorder = isHelp ? style.accent : style.ink;
+  const iconBg = isHelp ? '#1F2937' : style.soft;
+  const iconColor = isHelp ? style.accent : style.ink;
 
   const swipeHint =
     index < total - 1
@@ -61,12 +64,12 @@ export function renderCarouselSlideHtml({
       color: ${badgeText};
       padding: 14px 26px;
       border-radius: 999px;
-      font-size: 30px;
+      font-size: ${font(30)};
       font-weight: 800;
       letter-spacing: 0.02em;
     }
     .counter {
-      font-size: 32px;
+      font-size: ${font(32)};
       font-weight: 800;
       border: 4px solid ${textColor};
       padding: 10px 24px;
@@ -75,7 +78,7 @@ export function renderCarouselSlideHtml({
     .center {
       display: flex;
       flex-direction: column;
-      gap: 38px;
+      gap: ${audience === 'seniors' ? '28px' : '38px'};
       margin: auto 0;
     }
     .pill {
@@ -84,14 +87,14 @@ export function renderCarouselSlideHtml({
       border: 3px solid ${textColor};
       padding: 10px 24px;
       border-radius: 14px;
-      font-size: 28px;
+      font-size: ${font(28)};
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
     .icon-box {
-      width: 152px;
-      height: 152px;
+      width: ${audience === 'seniors' ? '168px' : '152px'};
+      height: ${audience === 'seniors' ? '168px' : '152px'};
       border-radius: 36px;
       background: ${iconBg};
       color: ${iconColor};
@@ -106,12 +109,12 @@ export function renderCarouselSlideHtml({
       height: 100%;
     }
     h1 {
-      font-size: 62px;
+      font-size: ${font(62)};
       line-height: 1.22;
       font-weight: 800;
     }
     p.body-text {
-      font-size: ${isFirst ? '68px' : '56px'};
+      font-size: ${font(isFirst ? 68 : 56)};
       line-height: 1.32;
       font-weight: 700;
     }
@@ -121,7 +124,7 @@ export function renderCarouselSlideHtml({
       justify-content: space-between;
       border-top: 4px solid ${isHelp ? '#374151' : '#E5E7EB'};
       padding-top: 32px;
-      font-size: 30px;
+      font-size: ${font(30)};
       font-weight: 800;
     }
   </style>

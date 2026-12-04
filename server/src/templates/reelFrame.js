@@ -1,4 +1,4 @@
-import { escapeHtml, getIconSvg, SHARED_FONT_HEAD } from './icons.js';
+import { escapeHtml, getAudienceStyle, getIconSvg, SHARED_FONT_HEAD } from './icons.js';
 
 export function renderReelFrameHtml({
   scene,
@@ -6,14 +6,17 @@ export function renderReelFrameHtml({
   total,
   scamLabel,
   lang = 'en',
+  audience = 'general',
 }) {
+  const style = getAudienceStyle(audience);
+  const font = (n) => `${Math.round(n * style.fontScale)}px`;
   const isFirst = index === 0;
   const isHelp = Boolean(scene.isOfficialHelp);
 
-  const bg = isHelp ? '#111827' : isFirst ? '#FEF3C7' : '#FFFFFF';
-  const textColor = isHelp ? '#FFFFFF' : '#111827';
-  const accentBg = isHelp ? '#FBBF24' : '#111827';
-  const accentText = isHelp ? '#111827' : '#FFFFFF';
+  const bg = isHelp ? style.ink : isFirst ? style.soft : '#FFFFFF';
+  const textColor = isHelp ? '#FFFFFF' : style.ink;
+  const accentBg = isHelp ? style.accent : style.ink;
+  const accentText = isHelp ? style.ink : '#FFFFFF';
 
   return `<!doctype html>
 <html lang="${escapeHtml(lang)}">
@@ -30,7 +33,7 @@ export function renderReelFrameHtml({
       flex-direction: column;
       justify-content: space-between;
       padding: 48px;
-      border: 14px solid ${isHelp ? '#FBBF24' : '#111827'};
+      border: 14px solid ${isHelp ? style.accent : style.ink};
     }
     .top {
       display: flex;
@@ -42,14 +45,14 @@ export function renderReelFrameHtml({
       color: ${accentText};
       padding: 10px 22px;
       border-radius: 999px;
-      font-size: 24px;
+      font-size: ${font(24)};
       font-weight: 800;
     }
     .tag {
       border: 3px solid ${textColor};
       padding: 8px 18px;
       border-radius: 12px;
-      font-size: 20px;
+      font-size: ${font(20)};
       font-weight: 800;
       text-transform: uppercase;
     }
@@ -65,9 +68,9 @@ export function renderReelFrameHtml({
       width: 168px;
       height: 168px;
       border-radius: 40px;
-      background: ${isHelp ? '#1F2937' : '#FDE68A'};
-      color: ${isHelp ? '#FBBF24' : '#111827'};
-      border: 5px solid ${isHelp ? '#FBBF24' : '#111827'};
+      background: ${isHelp ? '#1F2937' : style.soft};
+      color: ${isHelp ? style.accent : style.ink};
+      border: 5px solid ${isHelp ? style.accent : style.ink};
       padding: 32px;
       display: flex;
       align-items: center;
@@ -82,14 +85,14 @@ export function renderReelFrameHtml({
       color: #FFFFFF;
       border-radius: 26px;
       padding: 32px 36px;
-      border: 4px solid ${isHelp ? '#FBBF24' : '#111827'};
+      border: 4px solid ${isHelp ? style.accent : style.ink};
       width: 100%;
     }
     .caption {
-      font-size: 46px;
+      font-size: ${font(46)};
       line-height: 1.28;
       font-weight: 800;
-      color: ${isHelp ? '#FBBF24' : '#FFFFFF'};
+      color: ${isHelp ? style.accent : '#FFFFFF'};
     }
     .progress-track {
       display: flex;
@@ -102,7 +105,7 @@ export function renderReelFrameHtml({
       background: ${isHelp ? '#374151' : '#E5E7EB'};
     }
     .bar.active {
-      background: ${isHelp ? '#FBBF24' : '#111827'};
+      background: ${isHelp ? style.accent : style.ink};
     }
   </style>
 </head>

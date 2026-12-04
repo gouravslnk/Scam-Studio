@@ -23,6 +23,13 @@ test('strips Indian mobile numbers, UPI IDs, bank/card/Aadhaar/PAN numbers while
   assert.match(clean, /1930/);
 });
 
+test('removes labelled names and names attached to official roles', () => {
+  const clean = sanitizeText('Officer: Ramesh Kumar called. Officer Verma demanded money.');
+  assert.doesNotMatch(clean, /Ramesh|Kumar|Verma/);
+  assert.match(clean, /a caller/);
+  assert.match(clean, /an official/);
+});
+
 test('defangs malicious http/https URLs and bare domains while preserving official domains', () => {
   const input =
     'Click <a href="https://fake-sbi.in/kyc">https://fake-sbi.in/kyc</a> or visit http://bit.ly/free-job or fake-parcel.co.in. Official: cybercrime.gov.in and sancharsaathi.gov.in';
@@ -65,9 +72,31 @@ test('enforces <=12 words per carousel slide and locks final slide to official h
   assert.ok(slides.length >= 5 && slides.length <= 8);
   for (const slide of slides) {
     assert.ok(countWords(slide.body) <= 12, `Slide exceeded 12 words: ${slide.body}`);
+    assert.ok(
+      countWords(slide.title) + countWords(slide.body) <= 12,
+      `Title plus body exceeded 12 words: ${slide.title} / ${slide.body}`
+    );
   }
   const last = slides[slides.length - 1];
   assert.equal(last.body, enforceMaxWords(OFFICIAL_HELP.en.slideBody, 12));
   assert.ok(countWords(out.languages.en.poster.headline) <= 7);
   assert.doesNotMatch(JSON.stringify(out), /9988776655|test@ybl|https:\/\/evil-kyc\.in|AnyDesk/i);
+});
+
+test('senior audience uses larger-type content with shorter carousel copy', () => {
+  const raw = {
+    languages: {
+      hi: {
+        hook: 'जल्दबाजी में OTP कभी साझा न करें',
+        carousel_slides: [
+          { title: 'पहचान जांचें', body: 'फोन करने वाले की बात मानने से पहले बैंक के आधिकारिक नंबर पर खुद कॉल करें।', icon: 'phone' },
+        ],
+      },
+    },
+  };
+  const pack = sanitizeAnalysisResult(raw, ['hi'], 'seniors').languages.hi;
+  assert.equal(pack.audience, 'seniors');
+  for (const slide of pack.carousel_slides) {
+    assert.ok(countWords(slide.title) + countWords(slide.body) <= 12);
+  }
 });

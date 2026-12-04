@@ -1,17 +1,20 @@
-import { escapeHtml, getIconSvg, SHARED_FONT_HEAD } from './icons.js';
+import { escapeHtml, getAudienceStyle, getIconSvg, SHARED_FONT_HEAD } from './icons.js';
 
 export function renderPosterHtml({
   poster,
   scamLabel,
   lang = 'en',
+  audience = 'general',
   variant = 'phone', // 'phone' (1080x1920) or 'a4' (2480x3508)
 }) {
+  const style = getAudienceStyle(audience);
   const isA4 = variant === 'a4';
   const width = isA4 ? 2480 : 1080;
   const height = isA4 ? 3508 : 1920;
   const scale = isA4 ? 1.85 : 1;
 
   const px = (n) => Math.round(n * scale);
+  const typePx = (n) => Math.round(n * scale * style.fontScale);
   const warnings = poster.warnings || [];
   const officialLines = poster.official_lines || [];
   const iconTags = ['alert', 'lock', 'link'];
@@ -27,15 +30,15 @@ export function renderPosterHtml({
       width: ${width}px;
       height: ${height}px;
       background: #FFFFFF;
-      color: #111827;
+      color: ${style.ink};
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       padding: ${px(56)}px;
-      border: ${px(16)}px solid #111827;
+      border: ${px(16)}px solid ${style.ink};
     }
     .header {
-      background: #111827;
+      background: ${style.ink};
       color: #FFFFFF;
       border-radius: ${px(28)}px;
       padding: ${px(40)}px ${px(44)}px;
@@ -49,32 +52,32 @@ export function renderPosterHtml({
       justify-content: space-between;
     }
     .brand {
-      background: #FBBF24;
-      color: #111827;
+      background: ${style.accent};
+      color: ${style.ink};
       padding: ${px(10)}px ${px(24)}px;
       border-radius: 999px;
-      font-size: ${px(28)}px;
+      font-size: ${typePx(28)}px;
       font-weight: 800;
     }
     .tag {
       border: ${px(3)}px solid #FFFFFF;
       padding: ${px(8)}px ${px(20)}px;
       border-radius: ${px(12)}px;
-      font-size: ${px(24)}px;
+      font-size: ${typePx(24)}px;
       font-weight: 800;
       text-transform: uppercase;
     }
     .headline {
-      font-size: ${px(72)}px;
+      font-size: ${typePx(72)}px;
       line-height: 1.18;
       font-weight: 800;
       color: #FFFFFF;
     }
     .subhead {
-      font-size: ${px(34)}px;
+      font-size: ${typePx(34)}px;
       line-height: 1.35;
       font-weight: 600;
-      color: #FDE68A;
+      color: ${style.accent};
     }
     .warnings {
       display: flex;
@@ -86,8 +89,8 @@ export function renderPosterHtml({
       display: flex;
       align-items: center;
       gap: ${px(28)}px;
-      background: #FEF3C7;
-      border: ${px(5)}px solid #111827;
+      background: ${style.soft};
+      border: ${px(5)}px solid ${style.ink};
       border-radius: ${px(24)}px;
       padding: ${px(30)}px ${px(34)}px;
     }
@@ -95,7 +98,7 @@ export function renderPosterHtml({
       min-width: ${px(84)}px;
       height: ${px(84)}px;
       border-radius: ${px(20)}px;
-      background: #111827;
+      background: ${style.ink};
       color: #FFFFFF;
       display: flex;
       align-items: center;
@@ -107,22 +110,22 @@ export function renderPosterHtml({
       height: 100%;
     }
     .warn-text {
-      font-size: ${px(38)}px;
+      font-size: ${typePx(38)}px;
       line-height: 1.32;
       font-weight: 800;
-      color: #111827;
+      color: ${style.ink};
     }
     .help-box {
-      background: #111827;
+      background: ${style.ink};
       color: #FFFFFF;
       border-radius: ${px(28)}px;
       padding: ${px(36)}px ${px(42)}px;
-      border: ${px(6)}px solid #111827;
+      border: ${px(6)}px solid ${style.ink};
     }
     .help-title {
-      font-size: ${px(32)}px;
+      font-size: ${typePx(32)}px;
       font-weight: 800;
-      color: #FBBF24;
+      color: ${style.accent};
       margin-bottom: ${px(16)}px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -131,7 +134,7 @@ export function renderPosterHtml({
       display: flex;
       flex-direction: column;
       gap: ${px(12)}px;
-      font-size: ${px(34)}px;
+      font-size: ${typePx(34)}px;
       font-weight: 700;
       line-height: 1.3;
     }
@@ -144,7 +147,7 @@ export function renderPosterHtml({
       display: inline-block;
       width: ${px(16)}px;
       height: ${px(16)}px;
-      background: #FBBF24;
+      background: ${style.accent};
       border-radius: 4px;
       flex-shrink: 0;
     }
@@ -153,7 +156,7 @@ export function renderPosterHtml({
       justify-content: space-between;
       align-items: center;
       padding-top: ${px(20)}px;
-      font-size: ${px(24)}px;
+      font-size: ${typePx(24)}px;
       font-weight: 800;
       color: #374151;
     }

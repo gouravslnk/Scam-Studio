@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -55,25 +55,36 @@ function assertCleanMetadata(slug, analysis) {
   if (/[a-zA-Z0-9._+-]{2,}@[a-zA-Z0-9.-]{2,}/.test(json)) {
     throw new Error(`[${slug}] UPI/email leaked in metadata!`);
   }
+  if (/\b[A-Z]{5}\d{4}[A-Z]\b/.test(json) || /\b\d{4}[\s-]\d{4}[\s-]\d{4}\b/.test(json)) {
+    throw new Error(`[${slug}] PAN/Aadhaar-like identifier leaked in metadata!`);
+  }
+  if (/\b(?:Name|Caller|Agent|Officer)\s*:\s*[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2}/.test(json)) {
+    throw new Error(`[${slug}] Labelled personal name leaked in metadata!`);
+  }
   if (/https?:\/\//i.test(json)) {
     throw new Error(`[${slug}] Live http(s):// URL leaked in metadata!`);
   }
   for (const [lang, pack] of Object.entries(analysis.languages || {})) {
     for (const slide of pack.carousel_slides || []) {
-      const words = countWords(slide.body);
+      const words = countWords(slide.title) + countWords(slide.body);
       if (words > 12) {
-        throw new Error(`[${slug}/${lang}] Slide exceeded 12 words (${words}): ${slide.body}`);
+        throw new Error(`[${slug}/${lang}] Slide exceeded 12 words (${words}): ${slide.title} / ${slide.body}`);
       }
     }
   }
 }
 
 async function runSample(item) {
-  const outDir = resolve(samplesDir, item.slug);
-  if (process.env.REUSE_REELS !== '1') {
-    rmSync(outDir, { recursive: true, force: true });
-  }
+  const finalDir = resolve(samplesDir, item.slug);
+  const outDir = resolve(tmpInputsDir, `${item.slug}_staging`);
+  rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
+  if (process.env.REUSE_REELS === '1') {
+    for (const lang of ['en', 'hi']) {
+      const oldReel = resolve(finalDir, `reel_${lang}.mp4`);
+      if (existsSync(oldReel)) copyFileSync(oldReel, resolve(outDir, `reel_${lang}.mp4`));
+    }
+  }
 
   console.log(`\n=== Generating sample: ${item.slug} (${item.inputType}) ===`);
   const { modelUsed, analysis } = await analyzeScamInput({
@@ -117,8 +128,18 @@ async function runSample(item) {
 
   writeFileSync(
     resolve(outDir, 'metadata.json'),
-    JSON.stringify({ slug: item.slug, inputType: item.inputType, modelUsed, analysis }, null, 2)
+    JSON.stringify({ slug: item.slug, inputType: item.inputType, modelUsed, audience: item.audience || 'general', analysis }, null, 2)
   );
+  const backupDir = resolve(tmpInputsDir, `${item.slug}_previous`);
+  rmSync(backupDir, { recursive: true, force: true });
+  if (existsSync(finalDir)) renameSync(finalDir, backupDir);
+  try {
+    renameSync(outDir, finalDir);
+    rmSync(backupDir, { recursive: true, force: true });
+  } catch (err) {
+    if (!existsSync(finalDir) && existsSync(backupDir)) renameSync(backupDir, finalDir);
+    throw err;
+  }
   console.log(`  [ok] ${item.slug} saved (model: ${modelUsed})`);
 }
 
@@ -169,6 +190,12 @@ async function main() {
       audience: 'shopkeepers',
     },
     input3,
+    {
+      slug: '04_fake_task_job_text',
+      inputType: 'text',
+      audience: 'students',
+      text: 'Synthetic job offer: Earn high daily pay by liking posts. Join a private group, pay a registration deposit, then invite friends to unlock a promised payout. The offer gives no verifiable employer details.',
+    },
   ];
 
   for (const item of inputs) {

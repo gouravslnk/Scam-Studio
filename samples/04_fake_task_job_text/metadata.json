@@ -1,0 +1,210 @@
+{
+  "slug": "04_fake_task_job_text",
+  "inputType": "text",
+  "modelUsed": "gemini-3.5-flash",
+  "audience": "students",
+  "analysis": {
+    "scam_type": "Task/Job Scam",
+    "target_audience": "College students and young job seekers",
+    "warning_signs": [
+      "Promise of high daily income for liking videos or posts",
+      "Requirement to pay registration or deposit fees first",
+      "Lack of official company registration or contact details"
+    ],
+    "what_to_do": [
+      "Call 1930 (Cyber Helpline)",
+      "Report at cybercrime.gov.in",
+      "Flag calls/SMS on Chakshu (sancharsaathi.gov.in)"
+    ],
+    "languages": {
+      "en": {
+        "lang": "en",
+        "audience": "students",
+        "hook": "Earn easy money just by liking posts?",
+        "scam_label": "Part-Time Task Job Scam",
+        "target_audience_label": "Students and job seekers",
+        "warning_signs": [
+          "High income promised for simple post likes",
+          "Asking for deposit before paying earnings",
+          "No verified employer or company details"
+        ],
+        "what_to_do": [
+          "Call 1930 (Cyber Helpline)",
+          "Report at cybercrime.gov.in",
+          "Flag calls/SMS on Chakshu (sancharsaathi.gov.in)"
+        ],
+        "carousel_slides": [
+          {
+            "title": "Scam Alert",
+            "body": "Earn easy money just by liking posts?",
+            "icon": "alert"
+          },
+          {
+            "title": "Upfront Fee",
+            "body": "Never pay money to get a job.",
+            "icon": "alert"
+          },
+          {
+            "title": "Private Groups",
+            "body": "Scammers use private messaging group chats.",
+            "icon": "phone"
+          },
+          {
+            "title": "Fake Earnings",
+            "body": "Promised payouts are blocked behind new deposits.",
+            "icon": "lock"
+          },
+          {
+            "title": "Stay Safe",
+            "body": "Verify real company details before joining.",
+            "icon": "shield"
+          },
+          {
+            "title": "Help",
+            "body": "Call 1930, cybercrime.gov.in, or Chakshu on sancharsaathi.gov.in.",
+            "icon": "phone",
+            "isOfficialHelp": true
+          }
+        ],
+        "poster": {
+          "headline": "Beware of Fake Task Job Scams",
+          "subhead": "No real job asks for upfront registration fees.",
+          "warnings": [
+            "Never pay money to start a job.",
+            "Simple post-liking jobs are traps.",
+            "Always verify employer credentials online."
+          ],
+          "official_label": "REPORT IMMEDIATELY",
+          "official_lines": [
+            "Call 1930 (Cyber Helpline)",
+            "Report at cybercrime.gov.in",
+            "Flag calls/SMS on Chakshu (sancharsaathi.gov.in)"
+          ]
+        },
+        "reel_scenes": [
+          {
+            "narration": "Got an offer to earn thousands daily just by liking online posts?",
+            "caption": "Earn money by liking posts?",
+            "visualTag": "phone"
+          },
+          {
+            "narration": "Scammers lure you into private groups and demand an upfront registration deposit.",
+            "caption": "Never pay upfront registration fees",
+            "visualTag": "alert"
+          },
+          {
+            "narration": "They show fake profits but force you to pay more to withdraw.",
+            "caption": "Fake earnings blocked behind deposits",
+            "visualTag": "money"
+          },
+          {
+            "narration": "Always check official company credentials before accepting any online task job offer.",
+            "caption": "Verify employer details before joining",
+            "visualTag": "shield"
+          },
+          {
+            "narration": "Stay safe. Report scam calls on Chakshu and dial 1930 or visit cybercrime.gov.in.",
+            "caption": "Dial 1930 | cybercrime.gov.in | Chakshu",
+            "visualTag": "helpline",
+            "isOfficialHelp": true
+          }
+        ],
+        "alt_text": "Educational alert warning students about fake task job scams asking for deposit fees to unlock daily income."
+      },
+      "hi": {
+        "lang": "hi",
+        "audience": "students",
+        "hook": "क्या पोस्ट लाइक करके पैसे मिल रहे हैं?",
+        "scam_label": "लाइक करके कमाई वाला फ्रॉड",
+        "target_audience_label": "छात्र और युवा नौकरी चाहने वाले",
+        "warning_signs": [
+          "पोस्ट लाइक करने पर मोटी कमाई का लालच",
+          "काम शुरू करने से पहले फीस मांगना",
+          "कंपनी का कोई असली विवरण न होना"
+        ],
+        "what_to_do": [
+          "हेल्पलाइन 1930 पर कॉल करें",
+          "cybercrime.gov.in पर रिपोर्ट करें",
+          "चक्षु (sancharsaathi.gov.in) पर संदिग्ध कॉल/SMS बताएं"
+        ],
+        "carousel_slides": [
+          {
+            "title": "सावधान!",
+            "body": "क्या पोस्ट लाइक करके पैसे मिल रहे हैं?",
+            "icon": "alert"
+          },
+          {
+            "title": "शुरुआती फीस",
+            "body": "नौकरी पाने के लिए कभी पैसे न दें।",
+            "icon": "alert"
+          },
+          {
+            "title": "सीक्रेट ग्रुप",
+            "body": "ठग प्राइवेट मैसेजिंग ग्रुप में बुलाते हैं।",
+            "icon": "phone"
+          },
+          {
+            "title": "नकली कमाई",
+            "body": "पैसे निकालने के नाम पर ठगी होगी।",
+            "icon": "lock"
+          },
+          {
+            "title": "सुरक्षित रहें",
+            "body": "कंपनी की असली जानकारी जरूर जांचें।",
+            "icon": "shield"
+          },
+          {
+            "title": "मदद",
+            "body": "1930 कॉल करें, cybercrime.gov.in या चक्षु (sancharsaathi.gov.in) पर बताएं।",
+            "icon": "phone",
+            "isOfficialHelp": true
+          }
+        ],
+        "poster": {
+          "headline": "लाइक-कमाई फ्रॉड से सावधान रहें",
+          "subhead": "कोई भी असली कंपनी रजिस्ट्रेशन फीस नहीं मांगती।",
+          "warnings": [
+            "नौकरी शुरू करने के लिए कभी पैसे न दें।",
+            "लाइक करके कमाई के दावे बिल्कुल फर्जी हैं।",
+            "काम से पहले कंपनी का पता जरूर जांचें।"
+          ],
+          "official_label": "तुरंत शिकायत करें",
+          "official_lines": [
+            "हेल्पलाइन 1930 पर कॉल करें",
+            "cybercrime.gov.in पर रिपोर्ट करें",
+            "चक्षु (sancharsaathi.gov.in) पर संदिग्ध कॉल/SMS बताएं"
+          ]
+        },
+        "reel_scenes": [
+          {
+            "narration": "क्या आपको भी पोस्ट लाइक करके रोज हजारों कमाने का मैसेज आया है?",
+            "caption": "पोस्ट लाइक करके रोज कमाई?",
+            "visualTag": "phone"
+          },
+          {
+            "narration": "जालसाज आपको प्राइवेट ग्रुप में जोड़कर पहले पैसे जमा करने को कहते हैं।",
+            "caption": "काम के नाम पर पैसे न दें",
+            "visualTag": "alert"
+          },
+          {
+            "narration": "वे नकली मुनाफा दिखाकर पैसे निकालने के लिए और फीस मांगते हैं।",
+            "caption": "नकली मुनाफे के लालच में न आएं",
+            "visualTag": "money"
+          },
+          {
+            "narration": "कोई भी काम शुरू करने से पहले कंपनी का असली विवरण जरूर जांचें।",
+            "caption": "कंपनी की पूरी जांच करें",
+            "visualTag": "shield"
+          },
+          {
+            "narration": "सतर्क रहें। संदिग्ध कॉल की शिकायत चक्षु पर करें और तुरंत 1930 या cybercrime.gov.in पर रिपोर्ट करें।",
+            "caption": "1930 पर कॉल करें | cybercrime.gov.in | चक्षु",
+            "visualTag": "helpline",
+            "isOfficialHelp": true
+          }
+        ],
+        "alt_text": "छात्रों को टास्क और जॉब स्कैम से सावधान करने वाली चेतावनी, जिसमें फीस देकर कमाई के वादों से बचने की सलाह दी गई है।"
+      }
+    }
+  }
+}

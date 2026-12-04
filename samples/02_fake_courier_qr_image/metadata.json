@@ -2,13 +2,14 @@
   "slug": "02_fake_courier_qr_image",
   "inputType": "image",
   "modelUsed": "gemini-3.5-flash",
+  "audience": "shopkeepers",
   "analysis": {
-    "scam_type": "Courier & QR Payment Scam",
-    "target_audience": "Small Shopkeepers & Merchants",
+    "scam_type": "Courier QR Scam",
+    "target_audience": "Small shopkeepers and local merchants",
     "warning_signs": [
-      "Urgent demand to pay small clearance fee",
-      "Scanning QR code requested for delivery",
-      "Strict deadline creating artificial panic"
+      "Fake urgent parcel clearance message",
+      "Demand to scan QR code for small fee",
+      "Strict deadline to create panic"
     ],
     "what_to_do": [
       "Call 1930 (Cyber Helpline)",
@@ -18,13 +19,14 @@
     "languages": {
       "en": {
         "lang": "en",
-        "hook": "Did you receive a fake parcel alert?",
+        "audience": "shopkeepers",
+        "hook": "Got a message demanding urgent parcel clearance fee?",
         "scam_label": "Courier QR Scam",
-        "target_audience_label": "Shopkeepers and Merchants",
+        "target_audience_label": "Shopkeepers and merchants",
         "warning_signs": [
-          "Urgent demand to pay small delivery fee",
-          "Unknown QR code for unexpected parcel",
-          "Pressure to pay within short deadline"
+          "Fake urgent parcel clearance message",
+          "Demand to scan QR code for small fee",
+          "Strict deadline to create panic"
         ],
         "what_to_do": [
           "Call 1930 (Cyber Helpline)",
@@ -34,27 +36,27 @@
         "carousel_slides": [
           {
             "title": "Scam Alert",
-            "body": "Did you receive a fake parcel alert?",
+            "body": "Got a message demanding urgent parcel clearance fee?",
             "icon": "alert"
           },
           {
-            "title": "Small Fee",
-            "body": "They ask for small fake fees.",
+            "title": "Fake Fee",
+            "body": "Scammers ask small fee to release parcel.",
             "icon": "money"
           },
           {
-            "title": "QR Risk",
-            "body": "Scanning QR can drain your account.",
+            "title": "QR Trap",
+            "body": "Scanning unknown QR codes drains bank account.",
             "icon": "qr"
           },
           {
-            "title": "False Urgency",
-            "body": "Fake deadline creates sudden panic.",
+            "title": "Fake Urgency",
+            "body": "Urgent 2-hour deadline is a panic trick.",
             "icon": "clock"
           },
           {
             "title": "Stay Safe",
-            "body": "Never scan QR codes to receive money.",
+            "body": "Never scan unknown QR codes for payments.",
             "icon": "shield"
           },
           {
@@ -65,12 +67,12 @@
           }
         ],
         "poster": {
-          "headline": "Beware of Fake Parcel QR Scams",
-          "subhead": "Do not scan unknown QR codes for delivery.",
+          "headline": "Beware Of Fake Courier Scams",
+          "subhead": "Don't scan unknown QR codes for delivery fees",
           "warnings": [
-            "Courier companies never demand QR code payment via SMS.",
-            "Check parcel status only on official courier apps.",
-            "Never scan any QR code to receive money."
+            "Scammers claim your parcel is held at customs",
+            "They demand small payment via unknown QR codes",
+            "Never scan QR codes to pay delivery charges"
           ],
           "official_label": "REPORT IMMEDIATELY",
           "official_lines": [
@@ -81,23 +83,23 @@
         },
         "reel_scenes": [
           {
-            "narration": "Got a message saying your parcel is held for a small fee?",
-            "caption": "Fake Parcel Alert",
-            "visualTag": "alert"
+            "narration": "Did you receive a message saying your parcel needs urgent customs fee?",
+            "caption": "Urgent parcel message received?",
+            "visualTag": "phone"
           },
           {
-            "narration": "Scammers create fake urgency to make you scan a dangerous QR code.",
-            "caption": "Urgency Trap",
-            "visualTag": "clock"
-          },
-          {
-            "narration": "Scanning a QR code always sends money out of your account.",
-            "caption": "QR Code Risk",
+            "narration": "Scammers ask you to scan a QR code within two hours or lose parcel.",
+            "caption": "Scammer demands quick QR scan",
             "visualTag": "qr"
           },
           {
-            "narration": "Always check your orders directly on the official app or website.",
-            "caption": "Verify Official App",
+            "narration": "Scanning unknown QR codes can link directly to scammer bank accounts.",
+            "caption": "QR codes can steal money",
+            "visualTag": "alert"
+          },
+          {
+            "narration": "Always check official courier tracking apps before making any digital payment.",
+            "caption": "Verify deliveries on official apps",
             "visualTag": "shield"
           },
           {
@@ -107,17 +109,18 @@
             "isOfficialHelp": true
           }
         ],
-        "alt_text": "Warning poster explaining fake courier parcel QR payment scams targeting shopkeepers and how to stay safe."
+        "alt_text": "Warning guide for shopkeepers about fake parcel delivery scams asking for QR payments."
       },
       "hi": {
         "lang": "hi",
-        "hook": "क्या आपको मिला नकली कूरियर मैसेज?",
-        "scam_label": "कूरियर क्यूआर घोटाला",
-        "target_audience_label": "छोटे व्यापारी और दुकानदार",
+        "audience": "shopkeepers",
+        "hook": "क्या पार्सल छुड़ाने का क्यूआर संदेश मिला?",
+        "scam_label": "पार्सल क्यूआर धोखा",
+        "target_audience_label": "छोटे दुकानदार और व्यापारी",
         "warning_signs": [
-          "पार्सल शुल्क के नाम पर तुरंत पैसे मांगना",
-          "क्यूआर कोड स्कैन करने का दबाव बनाना",
-          "कम समय की झूठी चेतावनी देना"
+          "पार्सल रोकने की झूठी चेतावनी देना",
+          "क्यूआर कोड स्कैन करके फीस मांगना",
+          "जल्दबाजी के लिए कम समय देना"
         ],
         "what_to_do": [
           "हेल्पलाइन 1930 पर कॉल करें",
@@ -127,27 +130,27 @@
         "carousel_slides": [
           {
             "title": "सावधान!",
-            "body": "क्या आपको मिला नकली कूरियर मैसेज?",
+            "body": "क्या पार्सल छुड़ाने का क्यूआर संदेश मिला?",
             "icon": "alert"
           },
           {
             "title": "छोटा शुल्क",
-            "body": "कम पैसे मांगकर भरोसा जीतते हैं।",
+            "body": "ठग डिलीवरी शुल्क के नाम पर ठगते हैं।",
             "icon": "money"
           },
           {
-            "title": "क्यूआर खतरा",
-            "body": "क्यूआर स्कैन से खाता खाली हो सकता है।",
+            "title": "क्यूआर जाल",
+            "body": "अनजान क्यूआर कोड कभी स्कैन न करें।",
             "icon": "qr"
           },
           {
             "title": "झूठी जल्दी",
-            "body": "डर दिखाकर तुरंत पैसे मांगते हैं।",
+            "body": "दो घंटे की मोहलत केवल झांसा है।",
             "icon": "clock"
           },
           {
-            "title": "सावधान रहें",
-            "body": "पैसे लेने के लिए क्यूआर न स्कैन करें।",
+            "title": "सुरक्षित रहें",
+            "body": "आधिकारिक ऐप पर पार्सल स्टेटस जांचें।",
             "icon": "shield"
           },
           {
@@ -158,12 +161,12 @@
           }
         ],
         "poster": {
-          "headline": "कूरियर और क्यूआर घोटाले से बचें",
-          "subhead": "अंजान क्यूआर कोड कभी स्कैन न करें।",
+          "headline": "नकली पार्सल मैसेज से सावधान रहें",
+          "subhead": "डिलीवरी के नाम पर अनजान क्यूआर न स्कैन करें",
           "warnings": [
-            "कूरियर कंपनियां मैसेज में क्यूआर भुगतान नहीं मांगतीं।",
-            "पार्सल की जानकारी केवल आधिकारिक ऐप पर जांचें।",
-            "पैसे प्राप्त करने के लिए क्यूआर स्कैन न करें।"
+            "पार्सल रुकने का झूठा मैसेज भेजा जाता है",
+            "फीस देने के लिए क्यूआर कोड स्कैन कराते हैं",
+            "अनजान लिंक या क्यूआर से भुगतान न करें"
           ],
           "official_label": "तुरंत शिकायत करें",
           "official_lines": [
@@ -174,23 +177,23 @@
         },
         "reel_scenes": [
           {
-            "narration": "क्या आपके पास पार्सल रोकने का झूठा मैसेज आया है?",
-            "caption": "नकली कूरियर मैसेज",
-            "visualTag": "alert"
+            "narration": "क्या आपको पार्सल छुड़ाने के लिए छोटा शुल्क भरने का मैसेज आया है?",
+            "caption": "पार्सल का नकली मैसेज मिला?",
+            "visualTag": "phone"
           },
           {
-            "narration": "ठग आपको डराकर तुरंत क्यूआर कोड स्कैन करने को कहते हैं।",
-            "caption": "झूठी जल्दी का जाल",
-            "visualTag": "clock"
-          },
-          {
-            "narration": "याद रखें क्यूआर कोड स्कैन करने से पैसे कटते हैं।",
-            "caption": "क्यूआर कोड खतरा",
+            "narration": "ठग आपको दो घंटे में क्यूआर कोड स्कैन करके पैसे भेजने को कहते हैं।",
+            "caption": "क्यूआर स्कैन की मांग की गई",
             "visualTag": "qr"
           },
           {
-            "narration": "हमेशा अपनी डिलीवरी की जांच कंपनी की असली वेबसाइट पर करें।",
-            "caption": "असली ऐप पर जांचें",
+            "narration": "अनजान क्यूआर स्कैन करने से आपके खाते से पैसे कट सकते हैं।",
+            "caption": "क्यूआर स्कैन से पैसा कट सकता है",
+            "visualTag": "alert"
+          },
+          {
+            "narration": "हमेशा कोरियर कंपनी की आधिकारिक वेबसाइट पर जाकर ही जानकारी की जांच करें।",
+            "caption": "आधिकारिक साइट पर जांच करें",
             "visualTag": "shield"
           },
           {
@@ -200,7 +203,7 @@
             "isOfficialHelp": true
           }
         ],
-        "alt_text": "दुकानदारों के लिए कूरियर पार्सल क्यूआर स्कैम की चेतावनी और सुरक्षा के उपाय।"
+        "alt_text": "दुकानदारों के लिए नकली पार्सल और क्यूआर कोड स्कैम से बचाव की जानकारी।"
       }
     }
   }

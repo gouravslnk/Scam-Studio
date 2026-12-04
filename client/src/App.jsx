@@ -88,7 +88,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 text-xs">
+          {/* <div className="flex items-center gap-2.5 text-xs">
             <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-amber-200 font-semibold">
               <PhoneCall className="h-3.5 w-3.5" />
               1930 • cybercrime.gov.in • Chakshu
@@ -102,7 +102,7 @@ export default function App() {
                 API Offline
               </span>
             )}
-          </div>
+          </div> */}
         </div>
       </header>
 
@@ -153,9 +153,9 @@ export default function App() {
                   </span>
                   <h2 className="text-lg font-bold text-white">{result.analysis?.scam_type}</h2>
                 </div>
-                <span className="rounded-lg bg-slate-950 border border-slate-800 px-2.5 py-1 text-xs text-slate-400">
+                {/* <span className="rounded-lg bg-slate-950 border border-slate-800 px-2.5 py-1 text-xs text-slate-400">
                   Model: {result.modelUsed}
-                </span>
+                </span> */}
               </div>
 
               <PreviewTabs

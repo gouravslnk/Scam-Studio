@@ -19,14 +19,14 @@
 | :--- | :--- | :--- |
 | **B. Carousel** | 6 slides (`1080×1350` PNG), 1 idea & `<= 12` words per slide, Slide 1 = Hook, Final slide = Official Help, `EnfoldAI` badge + counter | **Working** |
 | **C. Static Poster** | Phone (`1080×1920` PNG) + Printable A4 (`2480×3508` PNG & A4 PDF), high-contrast B&W/grayscale safe, icons + shapes + text | **Working** |
-| **A. Reel (Bonus)** | `9:16` MP4 (`720×1280` H.264 + AAC), Gemini TTS voiceover + synced large captions, 26–41s (`~420–625 KB`) | **Working** |
+| **A. Reel (Bonus)** | `9:16` MP4 (`720×1280` H.264 + AAC), generated voiceover + matching large captions, checked at 24.7–28.7s (`~390–470 KB`) | **Working** |
 
 ### Inclusive & Accessible by Design
 - **Crisp Indic Typography:** Rendered via **Playwright (Headless Chromium)** with `Noto Sans`, `Noto Sans Devanagari`, and `Noto Sans Tamil` — preventing broken Hindi matras or tofu boxes.
-- **Plain Language & Audience Presets:** Supports `general`, `seniors`, `students`, and `shopkeepers` presets. Uses conversational Hindi and non-blaming phrasing (*"scammers pretend to be..."*).
+- **Plain Language & Audience Presets:** Supports `general`, `seniors`, `students`, and `shopkeepers`. The seniors preset uses larger type and shorter carousel copy; each audience also gets a distinct high-contrast palette and audience-specific wording. Uses conversational Hindi and non-blaming phrasing (*"scammers pretend to be..."*).
 - **High Contrast & B&W Safe:** Posters use dark/amber high-contrast cards, numbered badges, and icons (never red-vs-green alone). Includes an in-UI **Black & White preview toggle**.
 - **Lightweight Files for Budget Phones:** PNGs palette-quantized with `sharp` (~17–26 KB per carousel slide, ~44–98 KB per poster); reels compressed with `-crf 28 -movflags +faststart`.
-- **Alt Text & One-Tap Share:** Returns accessible `alt_text` with a Copy button, one-click ZIP download, and WhatsApp share (`navigator.share` with files on mobile / `wa.me` fallback).
+- **Alt Text & Share:** Returns accessible `alt_text` with a Copy button and ZIP download. On devices that support file sharing, WhatsApp receives the selected media and generated caption together. On desktop/unsupported browsers, the app downloads the image and opens WhatsApp with the caption; attach the downloaded image before sending.
 
 ---
 
@@ -41,13 +41,14 @@ Every field from Gemini passes through a deterministic sanitizer before renderin
 
 ---
 
-## Generated `/samples` (3+ Synthetic Inputs, EN + HI)
+## Generated `/samples` (4 Synthetic Inputs, EN + HI)
 
 All outputs in [`/samples`](./samples) were generated end-to-end from **100% synthetic inputs** (no real people's messages, numbers, or photos) via [`server/src/scripts/generateSamples.js`](server/src/scripts/generateSamples.js):
 
 1. [`samples/01_fake_kyc_sms`](./samples/01_fake_kyc_sms) — **Text input:** Synthetic fake bank KYC SMS (`Fake KYC SMS`). Includes EN & HI 6-slide Carousels, Phone & A4 Posters (PNG + PDF), `reel_en.mp4`, `reel_hi.mp4`, and `metadata.json`.
 2. [`samples/02_fake_courier_qr_image`](./samples/02_fake_courier_qr_image) — **Image input:** Synthetic customs/QR parcel fee screenshot (`Courier/Parcel Scam`, shopkeepers preset). Includes EN & HI Carousels, Phone & A4 Posters, `reel_en.mp4`, `reel_hi.mp4`, and `metadata.json`.
 3. [`samples/03_digital_arrest_audio`](./samples/03_digital_arrest_audio) — **Audio input:** Synthetic voice note simulating a fake police video-call threat (`Digital Arrest`, seniors preset). Includes EN & HI Carousels, Phone & A4 Posters, `reel_en.mp4`, `reel_hi.mp4`, and `metadata.json`.
+4. [`samples/04_fake_task_job_text`](./samples/04_fake_task_job_text) — **Text input:** Synthetic task-job offer (`students` preset). Includes EN & HI Carousels, Phone & A4 Posters, `reel_en.mp4`, `reel_hi.mp4`, and `metadata.json`.
 
 ---
 

@@ -2,13 +2,14 @@
   "slug": "01_fake_kyc_sms",
   "inputType": "text",
   "modelUsed": "gemini-3.5-flash",
+  "audience": "general",
   "analysis": {
     "scam_type": "Fake KYC SMS",
-    "target_audience": "Bank account holders and online banking users in India",
+    "target_audience": "Bank account holders and smartphone users",
     "warning_signs": [
-      "Urgent threats of immediate account suspension",
-      "Requests to share OTP or password over phone",
-      "Suspicious website links sent via SMS"
+      "Urgent threats of immediate bank account suspension",
+      "Suspicious website links asking for personal details",
+      "Callers demanding your secret OTP over phone"
     ],
     "what_to_do": [
       "Call 1930 (Cyber Helpline)",
@@ -18,13 +19,14 @@
     "languages": {
       "en": {
         "lang": "en",
-        "hook": "Is your bank account closing tonight? Stop!",
+        "audience": "general",
+        "hook": "Is your bank account getting blocked tonight?",
         "scam_label": "Fake Bank KYC Scam",
-        "target_audience_label": "Bank account holders in India",
+        "target_audience_label": "Bank account holders",
         "warning_signs": [
-          "Threats of immediate account blocking",
-          "Requests for OTP or password",
-          "Unofficial SMS web links"
+          "Urgent threats of account suspension",
+          "Links asking for KYC details",
+          "Calls asking for your OTP"
         ],
         "what_to_do": [
           "Call 1930 (Cyber Helpline)",
@@ -34,28 +36,28 @@
         "carousel_slides": [
           {
             "title": "Scam Alert",
-            "body": "Is your bank account closing tonight? Stop!",
+            "body": "Is your bank account getting blocked tonight?",
             "icon": "alert"
           },
           {
+            "title": "Urgent Deadline",
+            "body": "They threaten immediate account blockage tonight.",
+            "icon": "clock"
+          },
+          {
             "title": "Fake Links",
-            "body": "Do not click unverified links in SMS.",
+            "body": "Never click suspicious website links in messages.",
             "icon": "link"
           },
           {
-            "title": "Keep Secrets",
-            "body": "Never share OTP or PIN with callers.",
+            "title": "Secret OTP",
+            "body": "Banks never ask for OTP on calls.",
             "icon": "lock"
           },
           {
-            "title": "Verify First",
-            "body": "Visit your local bank branch directly.",
-            "icon": "shield"
-          },
-          {
             "title": "Stay Safe",
-            "body": "Ignore urgent SMS threats about account suspension.",
-            "icon": "badge"
+            "body": "Contact your local bank branch directly.",
+            "icon": "shield"
           },
           {
             "title": "Help",
@@ -66,11 +68,11 @@
         ],
         "poster": {
           "headline": "Beware of Fake KYC Messages",
-          "subhead": "Banks never ask for OTP over phone",
+          "subhead": "Banks never ask for OTP or links",
           "warnings": [
-            "Do not click unknown web links",
-            "Never share your OTP or password",
-            "Contact your nearest bank branch directly"
+            "Never click unknown links in urgent SMS messages.",
+            "Never share your OTP with any caller.",
+            "Verify account issues directly with your bank branch."
           ],
           "official_label": "REPORT IMMEDIATELY",
           "official_lines": [
@@ -81,23 +83,23 @@
         },
         "reel_scenes": [
           {
-            "narration": "Did you receive a message saying your bank account closes tonight?",
-            "caption": "Fake bank account suspension message",
+            "narration": "Did you receive an urgent SMS saying your bank account is blocked?",
+            "caption": "Fake bank SMS threat",
             "visualTag": "alert"
           },
           {
-            "narration": "Scammers use fake links to steal your bank details and money.",
-            "caption": "Never click suspicious SMS links",
-            "visualTag": "link"
+            "narration": "Scammers create fake urgency to steal your personal and bank details.",
+            "caption": "Urgency is a trap",
+            "visualTag": "clock"
           },
           {
-            "narration": "Remember that real bank officials never ask for your OTP.",
-            "caption": "Never share your secret OTP",
+            "narration": "Never click on suspicious links or share your secret OTP.",
+            "caption": "Never share your OTP",
             "visualTag": "lock"
           },
           {
-            "narration": "Always check your account status directly with your local bank branch.",
-            "caption": "Verify directly with your bank",
+            "narration": "Always call your official bank customer care for account verification.",
+            "caption": "Verify with your bank",
             "visualTag": "shield"
           },
           {
@@ -107,17 +109,18 @@
             "isOfficialHelp": true
           }
         ],
-        "alt_text": "Public awareness graphic warning against fake bank KYC SMS scams urging users not to share OTPs or click suspicious links."
+        "alt_text": "Educational advisory explaining fake bank KYC SMS scams. Warns users not to click links or share OTPs."
       },
       "hi": {
         "lang": "hi",
+        "audience": "general",
         "hook": "क्या आपका बैंक खाता बंद होने वाला है?",
-        "scam_label": "नकली KYC मैसेज फ्रॉड",
-        "target_audience_label": "भारतीय बैंक खाताधारक",
+        "scam_label": "नकली बैंक KYC फ्रॉड",
+        "target_audience_label": "सभी बैंक खाता धारक",
         "warning_signs": [
-          "खाता तुरंत बंद करने की धमकी",
-          "फोन पर OTP या पिन मांगना",
-          "SMS में आए संदिग्ध लिंक"
+          "खाता तुरंत बंद होने का डर",
+          "अज्ञात लिंक पर क्लिक की मांग",
+          "फोन पर OTP मांगने का दबाव"
         ],
         "what_to_do": [
           "हेल्पलाइन 1930 पर कॉल करें",
@@ -131,24 +134,24 @@
             "icon": "alert"
           },
           {
-            "title": "नकली लिंक",
-            "body": "SMS में आए अनजान लिंक न खोलें।",
+            "title": "झूठा डर",
+            "body": "वे आज रात खाता बंद करने का डर दिखाते हैं।",
+            "icon": "clock"
+          },
+          {
+            "title": "खतरनाक लिंक",
+            "body": "एसएमएस में आए किसी भी लिंक पर मत दबाएं।",
             "icon": "link"
           },
           {
-            "title": "OTP छिपाएं",
-            "body": "अपना OTP या पिन किसी को न दें।",
+            "title": "गुप्त ओटीपी",
+            "body": "बैंक कभी फोन पर ओटीपी नहीं मांगता।",
             "icon": "lock"
           },
           {
-            "title": "सही तरीका",
-            "body": "अपनी बैंक शाखा में जाकर जांच करें।",
-            "icon": "shield"
-          },
-          {
             "title": "सुरक्षित रहें",
-            "body": "डराने वाले मैसेज से सावधान रहें।",
-            "icon": "badge"
+            "body": "समस्या होने पर सीधी बैंक शाखा से मिलें।",
+            "icon": "shield"
           },
           {
             "title": "मदद",
@@ -158,12 +161,12 @@
           }
         ],
         "poster": {
-          "headline": "नकली KYC मैसेज से रहें सावधान",
-          "subhead": "बैंक कभी फोन पर OTP नहीं मांगते",
+          "headline": "नकली KYC मैसेज से सावधान रहें",
+          "subhead": "बैंक कभी भी ओटीपी या लिंक नहीं भेजता",
           "warnings": [
-            "SMS के किसी लिंक पर क्लिक न करें",
-            "अपना OTP या पासवर्ड कभी शेयर न करें",
-            "सत्यापन के लिए सीधे बैंक शाखा जाएं"
+            "एसएमएस में आए किसी लिंक पर क्लिक न करें।",
+            "किसी भी फोन कॉल पर ओटीपी शेयर न करें।",
+            "खाते की जानकारी के लिए सीधे बैंक से संपर्क करें।"
           ],
           "official_label": "तुरंत शिकायत करें",
           "official_lines": [
@@ -174,23 +177,23 @@
         },
         "reel_scenes": [
           {
-            "narration": "क्या आपको बैंक खाता आज रात बंद होने का मैसेज आया है?",
-            "caption": "खाता बंद होने का फर्जी मैसेज",
+            "narration": "क्या आपको भी बैंक खाता बंद होने का फर्जी मैसेज आया है?",
+            "caption": "नकली बैंक एसएमएस से सावधान",
             "visualTag": "alert"
           },
           {
-            "narration": "ठग आपको डराकर नकली लिंक के जरिए आपकी बैंकिंग जानकारी चुराते हैं।",
-            "caption": "नकली बैंक लिंक न खोलें",
-            "visualTag": "link"
+            "narration": "ठग आपको डराकर तुरंत लिंक पर क्लिक करने के लिए कहते हैं।",
+            "caption": "डराकर पैसे ठगने की साजिश",
+            "visualTag": "clock"
           },
           {
-            "narration": "याद रखें, कोई भी असली बैंक फोन पर आपसे OTP नहीं मांगता।",
-            "caption": "अपना OTP कभी न बताएं",
+            "narration": "याद रखें, बैंक कभी भी आपसे ओटीपी या पासवर्ड नहीं मांगता।",
+            "caption": "ओटीपी कभी शेयर न करें",
             "visualTag": "lock"
           },
           {
-            "narration": "किसी भी संदेह पर सीधे अपनी नजदीकी बैंक शाखा जाकर पता करें।",
-            "caption": "सीधे बैंक शाखा से संपर्क करें",
+            "narration": "किसी भी शंका पर तुरंत अपनी बैंक शाखा में जाकर बात करें।",
+            "caption": "सीधे बैंक शाखा से पूछें",
             "visualTag": "shield"
           },
           {
@@ -200,7 +203,7 @@
             "isOfficialHelp": true
           }
         ],
-        "alt_text": "नकली बैंक KYC SMS फ्रॉड के प्रति जागरूकता चेतावनी, जिसमें OTP न देने और लिंक पर न क्लिक करने की सलाह दी गई है।"
+        "alt_text": "फर्जी बैंक KYC मैसेज के खिलाफ जागरूकता चेतावनी। मैसेज वाले लिंक पर क्लिक न करें और ओटीपी शेयर न करें।"
       }
     }
   }

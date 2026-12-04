@@ -59,6 +59,7 @@ export async function renderCarousel({ pack, lang, outDir }) {
         total: slides.length,
         scamLabel: pack.scam_label,
         lang,
+        audience: pack.audience,
       });
       const filename = `carousel_${lang}_slide_${String(i + 1).padStart(2, '0')}.png`;
       const outPath = resolve(outDir, filename);
@@ -84,6 +85,7 @@ export async function renderPosters({ pack, lang, outDir }) {
       poster: pack.poster,
       scamLabel: pack.scam_label,
       lang,
+      audience: pack.audience,
       variant: 'phone',
     });
     const phoneFilename = `poster_phone_${lang}.png`;
@@ -97,6 +99,7 @@ export async function renderPosters({ pack, lang, outDir }) {
       poster: pack.poster,
       scamLabel: pack.scam_label,
       lang,
+      audience: pack.audience,
       variant: 'a4',
     });
     const a4PngFilename = `poster_a4_${lang}.png`;
