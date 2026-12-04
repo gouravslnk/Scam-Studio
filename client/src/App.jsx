@@ -8,6 +8,7 @@ const API_BASE = import.meta.env.VITE_API_URL || '';
 
 export default function App() {
   const [health, setHealth] = useState(null);
+  const [samples, setSamples] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
@@ -18,6 +19,10 @@ export default function App() {
       .then((res) => res.json())
       .then(setHealth)
       .catch(() => setHealth({ ok: false }));
+    fetch(`${API_BASE}/api/samples`)
+      .then((res) => res.json())
+      .then((d) => setSamples(d.samples || []))
+      .catch(() => {});
   }, []);
 
   async function handleGenerate({ inputType, text, file, languages, audience, formats }) {
@@ -122,13 +127,37 @@ export default function App() {
               <ShareActions result={result} activeLang={activeLang} />
             </>
           ) : (
-            <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-10 text-center space-y-2">
-              <p className="text-sm font-semibold text-slate-300">
-                Your generated Carousel, Phone &amp; A4 Posters, and Reel will appear here
-              </p>
-              <p className="text-xs text-slate-500">
-                All personal phone numbers, UPI IDs, and malicious links are stripped automatically. Official helplines (1930, cybercrime.gov.in, Chakshu) are enforced in code.
-              </p>
+            <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-8 text-center space-y-4">
+              <div className="space-y-2">
+                <p className="text-sm font-semibold text-slate-300">
+                  Your generated Carousel, Phone &amp; A4 Posters, and Reel will appear here
+                </p>
+                <p className="text-xs text-slate-500">
+                  All personal phone numbers, UPI IDs, and malicious links are stripped automatically. Official helplines (1930, cybercrime.gov.in, Chakshu) are enforced in code.
+                </p>
+              </div>
+              {samples.length > 0 && (
+                <div className="pt-2 border-t border-slate-800/80 space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
+                    Or preview pre-generated samples (with Reels)
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {samples.map((s) => (
+                      <button
+                        key={s.slug}
+                        type="button"
+                        onClick={() => {
+                          setResult(s);
+                          setActiveLang('hi');
+                        }}
+                        className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-amber-400 hover:text-amber-200"
+                      >
+                        {s.slug.replace(/_/g, ' ')}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -48,14 +48,16 @@ export default function ShareActions({ result, activeLang }) {
   return (
     <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 shadow-xl space-y-4">
       <div className="flex flex-wrap gap-3">
-        <a
-          href={result.zipUrl}
-          download
-          className="flex-1 min-w-[160px] flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400 transition"
-        >
-          <Download className="h-4 w-4" />
-          Download All (ZIP)
-        </a>
+        {result.zipUrl && (
+          <a
+            href={result.zipUrl}
+            download
+            className="flex-1 min-w-[160px] flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400 transition"
+          >
+            <Download className="h-4 w-4" />
+            Download All (ZIP)
+          </a>
+        )}
 
         <button
           type="button"

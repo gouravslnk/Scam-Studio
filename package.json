@@ -1,6 +1,7 @@
 {
   "name": "enfold-scam-studio",
   "version": "1.0.0",
+  "type": "module",
   "private": true,
   "description": "EnfoldAI Scam Studio - Turn any scam input into accessible Hindi & English carousels, posters, and reels.",
   "scripts": {

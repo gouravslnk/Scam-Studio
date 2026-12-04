@@ -63,7 +63,7 @@ export default function PreviewTabs({ result, activeLang, setActiveLang }) {
               Poster (Phone / A4)
             </button>
           )}
-          {langAssets.reel && (
+          {(langAssets.reel || langAssets.reelError) && (
             <button
               type="button"
               onClick={() => setFormatTab('reel')}
@@ -180,18 +180,35 @@ export default function PreviewTabs({ result, activeLang, setActiveLang }) {
         </div>
       )}
 
-      {formatTab === 'reel' && langAssets.reel && (
+      {formatTab === 'reel' && (langAssets.reel || langAssets.reelError) && (
         <div className="space-y-3 text-center">
-          <video
-            src={langAssets.reel.url}
-            controls
-            playsInline
-            className="mx-auto max-h-[520px] rounded-xl border border-slate-700 bg-black"
-          />
-          <p className="text-xs text-slate-400">
-            Duration: ~{langAssets.reel.durationSec?.toFixed(1)}s • Size:{' '}
-            {Math.round((langAssets.reel.bytes || 0) / 1024)} KB
-          </p>
+          {langAssets.reel ? (
+            <>
+              <video
+                src={langAssets.reel.url}
+                controls
+                playsInline
+                className="mx-auto max-h-[520px] rounded-xl border border-slate-700 bg-black"
+              />
+              <p className="text-xs text-slate-400">
+                {langAssets.reel.durationSec ? `Duration: ~${langAssets.reel.durationSec.toFixed(1)}s • ` : ''}
+                {langAssets.reel.bytes ? `Size: ${Math.round(langAssets.reel.bytes / 1024)} KB` : 'Pre-generated sample reel'}
+                {langAssets.reel.ttsModelUsed ? ` • Voice: ${langAssets.reel.ttsModelUsed}` : ''}
+              </p>
+              <a
+                href={langAssets.reel.url}
+                download
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-200 hover:border-amber-400"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download Reel MP4
+              </a>
+            </>
+          ) : (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200 text-left">
+              <strong>Reel skipped for {currentLang.toUpperCase()}:</strong> {langAssets.reelError}
+            </div>
+          )}
         </div>
       )}
     </div>

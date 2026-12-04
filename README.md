@@ -47,7 +47,7 @@ All outputs in [`/samples`](./samples) were generated end-to-end from **100% syn
 
 1. [`samples/01_fake_kyc_sms`](./samples/01_fake_kyc_sms) — **Text input:** Synthetic fake bank KYC SMS (`Fake KYC SMS`). Includes EN & HI 6-slide Carousels, Phone & A4 Posters (PNG + PDF), `reel_en.mp4`, `reel_hi.mp4`, and `metadata.json`.
 2. [`samples/02_fake_courier_qr_image`](./samples/02_fake_courier_qr_image) — **Image input:** Synthetic customs/QR parcel fee screenshot (`Courier/Parcel Scam`, shopkeepers preset). Includes EN & HI Carousels, Phone & A4 Posters, `reel_en.mp4`, `reel_hi.mp4`, and `metadata.json`.
-3. [`samples/03_digital_arrest_audio`](./samples/03_digital_arrest_audio) — **Audio input:** Synthetic voice note simulating a fake police video-call threat (`Digital Arrest`, seniors preset). Includes EN & HI Carousels, Phone & A4 Posters, `reel_hi.mp4`, and `metadata.json` *(note: `reel_en.mp4` hit the Gemini API free-tier 10 req/day TTS cap during batch generation; rerun individually or with a paid-tier key to generate it)*.
+3. [`samples/03_digital_arrest_audio`](./samples/03_digital_arrest_audio) — **Audio input:** Synthetic voice note simulating a fake police video-call threat (`Digital Arrest`, seniors preset). Includes EN & HI Carousels, Phone & A4 Posters, `reel_en.mp4`, `reel_hi.mp4`, and `metadata.json`.
 
 ---
 

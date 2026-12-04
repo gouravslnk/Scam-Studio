@@ -4,7 +4,7 @@ import cors from 'cors';
 import multer from 'multer';
 import archiver from 'archiver';
 import { randomUUID } from 'node:crypto';
-import { createWriteStream, mkdirSync, writeFileSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,6 +16,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: resolve(__dirname, '../.env') });
 
 const outputsDir = resolve(__dirname, '../outputs');
+const samplesDir = resolve(__dirname, '../../samples');
 mkdirSync(outputsDir, { recursive: true });
 
 const app = express();
@@ -25,6 +26,7 @@ const corsOrigin = process.env.CORS_ORIGIN || '*';
 app.use(cors({ origin: corsOrigin === '*' ? true : corsOrigin.split(',').map((s) => s.trim()) }));
 app.use(express.json({ limit: '2mb' }));
 app.use('/outputs', express.static(outputsDir));
+app.use('/samples', express.static(samplesDir));
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -64,8 +66,53 @@ app.get('/api/health', (_req, res) => {
     service: 'EnfoldAI Scam Studio',
     geminiConfigured: Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'your_gemini_api_key_here'),
     model: process.env.GEMINI_MODEL || 'gemini-3.5-flash',
-    ttsModel: process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts',
+    ttsModel: process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts',
   });
+});
+
+app.get('/api/samples', (req, res) => {
+  if (!existsSync(samplesDir)) return res.json({ samples: [] });
+  const baseUrl = (process.env.PUBLIC_BASE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+  const dirs = readdirSync(samplesDir, { withFileTypes: true }).filter((d) => d.isDirectory());
+
+  const samples = dirs
+    .map((dir) => {
+      const metaPath = resolve(samplesDir, dir.name, 'metadata.json');
+      if (!existsSync(metaPath)) return null;
+      const meta = JSON.parse(readFileSync(metaPath, 'utf8'));
+      const assets = {};
+      for (const [lang, pack] of Object.entries(meta.analysis?.languages || {})) {
+        const samplePath = (file) => `${baseUrl}/samples/${dir.name}/${file}`;
+        const carousel = (pack.carousel_slides || []).map((slide, i) => ({
+          url: samplePath(`carousel_${lang}_slide_${String(i + 1).padStart(2, '0')}.png`),
+          filename: `carousel_${lang}_slide_${String(i + 1).padStart(2, '0')}.png`,
+          slide,
+        }));
+        const reelFile = `reel_${lang}.mp4`;
+        assets[lang] = {
+          alt_text: pack.alt_text,
+          carousel,
+          poster: {
+            phoneUrl: samplePath(`poster_phone_${lang}.png`),
+            a4PngUrl: samplePath(`poster_a4_${lang}.png`),
+            a4PdfUrl: samplePath(`poster_a4_${lang}.pdf`),
+          },
+          reel: existsSync(resolve(samplesDir, dir.name, reelFile))
+            ? { url: samplePath(reelFile), filename: reelFile }
+            : undefined,
+        };
+      }
+      return {
+        slug: dir.name,
+        inputType: meta.inputType,
+        modelUsed: meta.modelUsed,
+        analysis: meta.analysis,
+        assets,
+      };
+    })
+    .filter(Boolean);
+
+  res.json({ samples });
 });
 
 app.post('/api/generate', upload.single('file'), async (req, res, next) => {
@@ -142,6 +189,7 @@ app.post('/api/generate', upload.single('file'), async (req, res, next) => {
             filename: reel.filename,
             bytes: reel.bytes,
             durationSec: reel.durationSec,
+            ttsModelUsed: reel.ttsModelUsed,
           };
         } catch (reelErr) {
           console.warn(`[reel ${lang} warning]`, reelErr.message);

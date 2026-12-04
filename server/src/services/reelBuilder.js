@@ -10,38 +10,37 @@ import { synthesizeSpeechToWav } from './ttsService.js';
 const ffmpegBinary = process.env.FFMPEG_PATH || ffmpegStatic || 'ffmpeg';
 ffmpeg.setFfmpegPath(ffmpegBinary);
 
-function renderSegmentMp4(imagePath, audioPath, durationSec, outSegmentPath) {
+function renderSilentVideoFromFrames(framesWithDurations, listFilePath, audioPath, finalOutPath) {
+  const lines = [];
+  for (const item of framesWithDurations) {
+    const safePath = item.framePath.replace(/\\/g, '/').replace(/'/g, "'\\''");
+    lines.push(`file '${safePath}'`);
+    lines.push(`duration ${item.durationSec.toFixed(2)}`);
+  }
+  // ffmpeg concat demuxer requires the last file repeated once without duration
+  const lastSafePath = framesWithDurations[framesWithDurations.length - 1].framePath
+    .replace(/\\/g, '/')
+    .replace(/'/g, "'\\''");
+  lines.push(`file '${lastSafePath}'`);
+  writeFileSync(listFilePath, lines.join('\n'));
+
   return new Promise((resolvePromise, rejectPromise) => {
     ffmpeg()
-      .input(imagePath)
-      .loop(durationSec)
+      .input(listFilePath)
+      .inputOptions(['-f concat', '-safe 0'])
       .input(audioPath)
       .outputOptions([
         '-c:v libx264',
-        '-tune stillimage',
         '-pix_fmt yuv420p',
+        '-r 24',
         '-c:a aac',
         '-b:a 96k',
         '-ar 24000',
         '-crf 28',
         '-preset veryfast',
         '-shortest',
+        '-movflags +faststart',
       ])
-      .save(outSegmentPath)
-      .on('end', () => resolvePromise(outSegmentPath))
-      .on('error', rejectPromise);
-  });
-}
-
-function concatSegments(segmentPaths, listFilePath, finalOutPath) {
-  const listContent = segmentPaths.map((p) => `file '${p.replace(/\\/g, '/').replace(/'/g, "'\\''")}'`).join('\n');
-  writeFileSync(listFilePath, listContent);
-
-  return new Promise((resolvePromise, rejectPromise) => {
-    ffmpeg()
-      .input(listFilePath)
-      .inputOptions(['-f concat', '-safe 0'])
-      .outputOptions(['-c copy', '-movflags +faststart'])
       .save(finalOutPath)
       .on('end', () => resolvePromise(finalOutPath))
       .on('error', rejectPromise);
@@ -59,10 +58,21 @@ export async function buildReel({ pack, lang, outDir }) {
   const context = await browser.newContext({ viewport: { width: 720, height: 1280 } });
   const page = await context.newPage();
 
-  const segmentPaths = [];
-  let totalDuration = 0;
-
   try {
+    // 1. Generate ONE continuous voiceover per reel (saves 5x Gemini TTS quota!)
+    const fullScript = scenes.map((s) => s.narration.trim()).join(' ... ');
+    const audioPath = resolve(tmpDir, `voice_${lang}.wav`);
+    const tts = await synthesizeSpeechToWav({
+      text: fullScript,
+      lang,
+      outPath: audioPath,
+    });
+
+    // 2. Render all caption frames via Playwright & split total duration proportionally
+    const weights = scenes.map((s) => Math.max(8, s.narration.trim().length));
+    const totalWeight = weights.reduce((a, b) => a + b, 0);
+
+    const framesWithDurations = [];
     for (let i = 0; i < scenes.length; i++) {
       const scene = scenes[i];
       const frameHtml = renderReelFrameHtml({
@@ -83,29 +93,26 @@ export async function buildReel({ pack, lang, outDir }) {
       const compressed = await sharp(rawPng).png({ palette: true, compressionLevel: 9 }).toBuffer();
       writeFileSync(framePath, compressed);
 
-      const audioPath = resolve(tmpDir, `voice_${i}.wav`);
-      const tts = await synthesizeSpeechToWav({
-        text: scene.narration,
-        lang,
-        outPath: audioPath,
-      });
-      totalDuration += tts.durationSec;
-
-      const segmentPath = resolve(tmpDir, `seg_${i}.mp4`);
-      await renderSegmentMp4(framePath, audioPath, tts.durationSec, segmentPath);
-      segmentPaths.push(segmentPath);
+      const durationSec = Math.max(2.0, (tts.durationSec * weights[i]) / totalWeight);
+      framesWithDurations.push({ framePath, durationSec });
     }
 
     const reelFilename = `reel_${lang}.mp4`;
     const finalPath = resolve(outDir, reelFilename);
-    await concatSegments(segmentPaths, resolve(tmpDir, 'concat.txt'), finalPath);
+    await renderSilentVideoFromFrames(
+      framesWithDurations,
+      resolve(tmpDir, 'frames.txt'),
+      audioPath,
+      finalPath
+    );
 
     const bytes = statSync(finalPath).size;
     return {
       filename: reelFilename,
       path: finalPath,
       bytes,
-      durationSec: totalDuration,
+      durationSec: tts.durationSec,
+      ttsModelUsed: tts.modelUsed,
     };
   } finally {
     await context.close();
