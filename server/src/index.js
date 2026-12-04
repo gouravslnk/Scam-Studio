@@ -68,7 +68,7 @@ function createZipArchive(sourceDir, zipPath) {
   });
 }
 
-app.get('/api/health', (_req, res) => {
+app.get(['/', '/health', '/api/health'], (_req, res) => {
   res.json({
     ok: true,
     service: 'EnfoldAI Scam Studio',
