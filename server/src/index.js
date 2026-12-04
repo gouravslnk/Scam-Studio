@@ -9,7 +9,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { analyzeScamInput } from './services/geminiAnalyzer.js';
-import { renderCarousel, renderPosters, getBrowser, closeBrowser } from './services/htmlRenderer.js';
+import { renderCarousel, renderPosters, closeBrowser } from './services/htmlRenderer.js';
 import { buildReel } from './services/reelBuilder.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -21,17 +21,32 @@ mkdirSync(outputsDir, { recursive: true });
 
 const app = express();
 app.set('trust proxy', 1);
-const port = Number(process.env.PORT || 4000);
+const port = Number(process.env.PORT || (process.env.SPACE_ID ? 7860 : 4000));
 const corsOrigin = process.env.CORS_ORIGIN || '*';
+const allowedOrigins = corsOrigin
+  .split(',')
+  .map((s) => s.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
 
-app.use(
-  cors({
-    origin:
-      corsOrigin === '*'
-        ? true
-        : corsOrigin.split(',').map((s) => s.trim().replace(/\/+$/, '')),
-  })
-);
+const corsOptions = {
+  origin: (origin, callback) => {
+    if (!origin || corsOrigin === '*') return callback(null, true);
+    const normalized = origin.replace(/\/+$/, '');
+    if (
+      allowedOrigins.includes(normalized) ||
+      /^https:\/\/[a-z0-9-]+\.(?:vercel\.app|hf\.space)$/i.test(normalized) ||
+      /^http:\/\/localhost(?::\d+)?$/i.test(normalized)
+    ) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
+  methods: ['GET', 'POST', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+};
+
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 app.use(express.json({ limit: '2mb' }));
 app.use('/outputs', express.static(outputsDir));
 app.use('/samples', express.static(samplesDir));
@@ -229,6 +244,10 @@ app.post('/api/generate', upload.single('file'), async (req, res, next) => {
     });
   } catch (err) {
     next(err);
+  } finally {
+    if (process.env.RENDER || process.env.NODE_ENV === 'production') {
+      closeBrowser().catch(() => {});
+    }
   }
 });
 
@@ -242,7 +261,6 @@ app.use((err, _req, res, _next) => {
 
 const server = app.listen(port, () => {
   console.log(`EnfoldAI Scam Studio API running on http://localhost:${port}`);
-  getBrowser().catch((err) => console.warn('[playwright warmup warning]', err.message));
 });
 
 server.setTimeout(180000);

@@ -2,6 +2,7 @@ import { GoogleGenAI } from '@google/genai';
 import { execFile } from 'node:child_process';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { promisify } from 'node:util';
+import { getGeminiApiKeys } from './geminiAnalyzer.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -26,10 +27,14 @@ function buildWavHeader(pcmLength, sampleRate = 24000, channels = 1, bitsPerSamp
   return header;
 }
 
-// Track temporarily rate-limited models (15 min cooldown)
+// Track temporarily rate-limited models per API key (15 min cooldown)
 const cooldownUntil = new Map();
 
-export function getTtsModelCandidates() {
+function cooldownKey(apiKey, model) {
+  return `${apiKey.slice(-8)}:${model}`;
+}
+
+export function getTtsModelCandidates(apiKey = '') {
   const primary = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
   const fallbacks = (
     process.env.GEMINI_TTS_MODEL_FALLBACKS ||
@@ -40,7 +45,9 @@ export function getTtsModelCandidates() {
     .filter(Boolean);
 
   const now = Date.now();
-  return [...new Set([primary, ...fallbacks])].filter((m) => (cooldownUntil.get(m) || 0) <= now);
+  return [...new Set([primary, ...fallbacks])].filter(
+    (m) => (cooldownUntil.get(cooldownKey(apiKey, m)) || 0) <= now
+  );
 }
 
 async function synthesizeWithLiveApi({ ai, text, lang, outPath, model = 'gemini-4-live' }) {
@@ -161,12 +168,11 @@ async function synthesizeWindowsFallbackWav(text, outPath) {
 }
 
 export async function synthesizeSpeechToWav({ text, lang = 'en', outPath }) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || apiKey === 'your_gemini_api_key_here') {
-    throw new Error('GEMINI_API_KEY is not configured');
+  const apiKeys = getGeminiApiKeys();
+  if (apiKeys.length === 0) {
+    throw new Error('GEMINI_API_KEY (or GEMINI_API_KEYS) is not configured');
   }
 
-  const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: 30000 } });
   const voiceName = lang === 'hi' ? 'Kore' : 'Aoede';
   const languageCode = lang === 'hi' ? 'hi-IN' : lang === 'ta' ? 'ta-IN' : 'en-IN';
   const promptText =
@@ -176,59 +182,65 @@ export async function synthesizeSpeechToWav({ text, lang = 'en', outPath }) {
         ? `Read clearly and calmly in natural Tamil: ${text}`
         : `Read clearly and calmly in natural Indian English: ${text}`;
 
-  // 1. Try dedicated Gemini TTS models first (when free-tier RPD is available)
-  const candidates = getTtsModelCandidates();
   let lastError;
 
-  for (const model of candidates) {
-    try {
-      const response = await ai.models.generateContent({
-        model,
-        contents: [{ role: 'user', parts: [{ text: promptText }] }],
-        config: {
-          responseModalities: ['AUDIO'],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: { voiceName },
+  // 1. Try dedicated Gemini TTS models across all configured keys first
+  for (const apiKey of apiKeys) {
+    const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: 30000 } });
+    const candidates = getTtsModelCandidates(apiKey);
+    for (const model of candidates) {
+      try {
+        const response = await ai.models.generateContent({
+          model,
+          contents: [{ role: 'user', parts: [{ text: promptText }] }],
+          config: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName },
+              },
+              languageCode,
             },
-            languageCode,
           },
-        },
-      });
+        });
 
-      const part = response.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
-      if (!part?.inlineData?.data) {
-        throw new Error(`No audio data returned by ${model}`);
+        const part = response.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+        if (!part?.inlineData?.data) {
+          throw new Error(`No audio data returned by ${model}`);
+        }
+
+        const rawBuf = Buffer.from(part.inlineData.data, 'base64');
+        const mime = (part.inlineData.mimeType || '').toLowerCase();
+        const rateMatch = mime.match(/rate=(\d+)/);
+        const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+
+        const wavBuf = mime.includes('wav')
+          ? rawBuf
+          : Buffer.concat([buildWavHeader(rawBuf.length, sampleRate, 1, 16), rawBuf]);
+
+        writeFileSync(outPath, wavBuf);
+        const durationSec = Math.max(2.0, (wavBuf.length - 44) / (sampleRate * 2));
+        return { path: outPath, durationSec, modelUsed: model };
+      } catch (err) {
+        lastError = err;
+        if (String(err.message).includes('GenerateRequestsPerDay') || String(err.message).includes('429')) {
+          cooldownUntil.set(cooldownKey(apiKey, model), Date.now() + 15 * 60 * 1000);
+        }
+        console.warn(`[ttsService] model "${model}" failed: ${err.message}`);
       }
-
-      const rawBuf = Buffer.from(part.inlineData.data, 'base64');
-      const mime = (part.inlineData.mimeType || '').toLowerCase();
-      const rateMatch = mime.match(/rate=(\d+)/);
-      const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
-
-      const wavBuf = mime.includes('wav')
-        ? rawBuf
-        : Buffer.concat([buildWavHeader(rawBuf.length, sampleRate, 1, 16), rawBuf]);
-
-      writeFileSync(outPath, wavBuf);
-      const durationSec = Math.max(2.0, (wavBuf.length - 44) / (sampleRate * 2));
-      return { path: outPath, durationSec, modelUsed: model };
-    } catch (err) {
-      lastError = err;
-      if (String(err.message).includes('GenerateRequestsPerDay') || String(err.message).includes('429')) {
-        cooldownUntil.set(model, Date.now() + 15 * 60 * 1000);
-      }
-      console.warn(`[ttsService] model "${model}" failed: ${err.message}`);
     }
   }
 
-  // 2. Unlimited-quota Gemini Live API audio fallback (works for EN, HI, TA!)
-  for (const liveModel of ['gemini-4-live', 'gemini-3.8-live']) {
-    try {
-      return await synthesizeWithLiveApi({ ai, text, lang, outPath, model: liveModel });
-    } catch (liveErr) {
-      lastError = liveErr;
-      console.warn(`[ttsService] live model "${liveModel}" failed: ${liveErr.message}`);
+  // 2. Unlimited-quota Gemini Live API audio fallback across all configured keys
+  for (const apiKey of apiKeys) {
+    const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: 30000 } });
+    for (const liveModel of ['gemini-4-live', 'gemini-3.8-live']) {
+      try {
+        return await synthesizeWithLiveApi({ ai, text, lang, outPath, model: liveModel });
+      } catch (liveErr) {
+        lastError = liveErr;
+        console.warn(`[ttsService] live model "${liveModel}" failed: ${liveErr.message}`);
+      }
     }
   }
 

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { FileText, Image as ImageIcon, Mic, Square, Upload, Sparkles } from 'lucide-react';
+import { FileText, Image as ImageIcon, Mic, Square, Upload, Sparkles, Loader2 } from 'lucide-react';
 
 const SAMPLE_PROMPTS = [
   {
@@ -267,10 +267,10 @@ export default function InputPanel({ onGenerate, loading }) {
       <button
         type="submit"
         disabled={loading}
-        className="w-full flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg hover:bg-amber-300 disabled:opacity-60 disabled:cursor-not-allowed transition"
+        className="w-full flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg hover:bg-amber-300 disabled:opacity-70 disabled:cursor-wait transition"
       >
-        <Sparkles className="h-4 w-4" />
-        {loading ? 'Analyzing, Sanitizing & Rendering...' : 'Generate EnfoldAI Scam Pack'}
+        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+        {loading ? 'Generating Scam Pack...' : 'Generate Scam Pack'}
       </button>
     </form>
   );

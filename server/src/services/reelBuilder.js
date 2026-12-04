@@ -37,7 +37,7 @@ function renderSilentVideoFromFrames(framesWithDurations, listFilePath, audioPat
         '-b:a 96k',
         '-ar 24000',
         '-crf 28',
-        '-preset veryfast',
+        '-preset ultrafast',
         '-shortest',
         '-movflags +faststart',
       ])
@@ -89,9 +89,12 @@ export async function buildReel({ pack, lang, outDir }) {
 
       const framePath = resolve(tmpDir, `frame_${i}.png`);
       await page.setViewportSize({ width: 720, height: 1280 });
-      await page.setContent(frameHtml, { waitUntil: 'load', timeout: 15000 });
+      await page.setContent(frameHtml, { waitUntil: 'domcontentloaded', timeout: 15000 });
       await page.evaluate(async () => {
-        await document.fonts.ready;
+        await Promise.race([
+          document.fonts.ready,
+          new Promise((resolveTimeout) => setTimeout(resolveTimeout, 1500)),
+        ]);
       });
       const rawPng = await page.screenshot({ type: 'png' });
       const compressed = await sharp(rawPng).png({ palette: true, compressionLevel: 9 }).toBuffer();

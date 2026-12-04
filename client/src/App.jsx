@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { PhoneCall, ChevronDown, ChevronUp } from 'lucide-react';
+import { PhoneCall, ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
 import InputPanel from './components/InputPanel.jsx';
 import PreviewTabs from './components/PreviewTabs.jsx';
 import ShareActions from './components/ShareActions.jsx';
@@ -86,6 +86,15 @@ export default function App() {
             </div>
           </div>
 
+          <a
+            href="https://enfold.ai"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full border border-amber-400/35 bg-amber-400/10 px-3.5 py-1.5 text-xs font-bold tracking-wide text-amber-300 hover:bg-amber-400/20 transition"
+          >
+            Enfold.AI
+          </a>
+
           {/* <div className="flex items-center gap-2.5 text-xs">
             <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-amber-200 font-semibold">
               <PhoneCall className="h-3.5 w-3.5" />
@@ -142,7 +151,30 @@ export default function App() {
             </div>
           )}
 
-          {result ? (
+          {loading ? (
+            <div className="rounded-2xl border border-amber-400/30 bg-slate-900/80 p-10 text-center space-y-4">
+              <Loader2 className="h-9 w-9 animate-spin text-amber-400 mx-auto" />
+              <div className="space-y-1.5">
+                <p className="text-base font-bold text-white">
+                  Generating your Scam Awareness Pack…
+                </p>
+                <p className="text-xs text-slate-400 max-w-md mx-auto">
+                  Analyzing scam patterns with Gemini, scrubbing personal details &amp; links, and rendering accessible English/Hindi visuals. First request after server sleep can take ~30 seconds.
+                </p>
+              </div>
+              <div className="flex flex-wrap justify-center gap-2 pt-1 text-[11px]">
+                <span className="rounded-full bg-slate-950 border border-slate-800 px-3 py-1 text-amber-200">
+                  1. Scam Analysis
+                </span>
+                <span className="rounded-full bg-slate-950 border border-slate-800 px-3 py-1 text-emerald-300">
+                  2. PII &amp; Link Sanitization
+                </span>
+                <span className="rounded-full bg-slate-950 border border-slate-800 px-3 py-1 text-slate-300">
+                  3. Visual Rendering
+                </span>
+              </div>
+            </div>
+          ) : result ? (
             <>
               <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 flex flex-wrap items-center justify-between gap-2">
                 <div>

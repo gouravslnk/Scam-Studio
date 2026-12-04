@@ -1,5 +1,17 @@
 import { GoogleGenAI, Type } from '@google/genai';
+import { createHash } from 'node:crypto';
 import { sanitizeAnalysisResult, sanitizeText } from './safetySanitizer.js';
+
+const analysisCache = new Map();
+
+export function getGeminiApiKeys() {
+  const raw = [process.env.GEMINI_API_KEYS || '', process.env.GEMINI_API_KEY || '']
+    .join(',')
+    .split(',')
+    .map((s) => s.trim())
+    .filter((k) => k && k !== 'your_gemini_api_key_here');
+  return [...new Set(raw)];
+}
 
 const AUDIENCE_GUIDANCE = {
   general: 'Indian families and WhatsApp users of all ages; clear, warm, practical tone.',
@@ -170,12 +182,11 @@ export async function analyzeScamInput({
   languages = ['en', 'hi'],
   audience = 'general',
 }) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || apiKey === 'your_gemini_api_key_here') {
-    throw new Error('GEMINI_API_KEY is not configured in server/.env');
+  const apiKeys = getGeminiApiKeys();
+  if (apiKeys.length === 0) {
+    throw new Error('GEMINI_API_KEY (or GEMINI_API_KEYS) is not configured');
   }
 
-  const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: 30000 } });
   const parts = [];
   const safeText = sanitizeText(text);
 
@@ -214,30 +225,48 @@ export async function analyzeScamInput({
     });
   }
 
+  const cacheHash = createHash('sha256')
+    .update(JSON.stringify({ inputType, safeText, languages, audience }))
+    .update(fileBuffer || Buffer.alloc(0))
+    .digest('hex');
+
+  if (analysisCache.has(cacheHash)) {
+    return analysisCache.get(cacheHash);
+  }
+
   const systemInstruction = buildSystemInstruction(languages, audience);
   const responseJsonSchema = buildResponseSchema(languages);
   const candidates = getModelCandidates();
 
   let lastError;
-  for (const model of candidates) {
-    try {
-      const response = await ai.models.generateContent({
-        model,
-        contents: [{ role: 'user', parts }],
-        config: {
-          systemInstruction,
-          responseMimeType: 'application/json',
-          responseJsonSchema,
-          temperature: 0.3,
-        },
-      });
+  for (const apiKey of apiKeys) {
+    const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: 30000 } });
+    for (const model of candidates) {
+      try {
+        const response = await ai.models.generateContent({
+          model,
+          contents: [{ role: 'user', parts }],
+          config: {
+            systemInstruction,
+            responseMimeType: 'application/json',
+            responseJsonSchema,
+            temperature: 0.3,
+          },
+        });
 
-      const parsed = JSON.parse(response.text);
-      const safe = sanitizeAnalysisResult(parsed, languages, audience);
-      return { modelUsed: model, analysis: safe };
-    } catch (err) {
-      lastError = err;
-      console.warn(`[geminiAnalyzer] model "${model}" failed: ${err.message}`);
+        const parsed = JSON.parse(response.text);
+        const safe = sanitizeAnalysisResult(parsed, languages, audience);
+        const result = { modelUsed: model, analysis: safe };
+        if (analysisCache.size >= 50) {
+          const oldestKey = analysisCache.keys().next().value;
+          analysisCache.delete(oldestKey);
+        }
+        analysisCache.set(cacheHash, result);
+        return result;
+      } catch (err) {
+        lastError = err;
+        console.warn(`[geminiAnalyzer] model "${model}" failed: ${err.message}`);
+      }
     }
   }
 

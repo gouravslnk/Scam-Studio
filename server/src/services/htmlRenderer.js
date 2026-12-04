@@ -5,11 +5,22 @@ import { resolve } from 'node:path';
 import { renderCarouselSlideHtml } from '../templates/carouselSlide.js';
 import { renderPosterHtml } from '../templates/poster.js';
 
+sharp.cache(false);
+sharp.concurrency(1);
+
 let browserInstance = null;
 
 export async function getBrowser() {
   if (!browserInstance || !browserInstance.isConnected()) {
-    const launchArgs = ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'];
+    const launchArgs = [
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--disable-dev-shm-usage',
+      '--disable-gpu',
+      '--disable-extensions',
+      '--renderer-process-limit=1',
+      '--js-flags=--max-old-space-size=192',
+    ];
     try {
       browserInstance = await chromium.launch({ headless: true, args: launchArgs });
     } catch {
@@ -30,16 +41,26 @@ export async function closeBrowser() {
   }
 }
 
-async function renderHtmlToPng(page, html, width, height, outPath) {
+async function loadHtmlReady(page, html, width, height) {
   await page.setViewportSize({ width, height });
-  await page.setContent(html, { waitUntil: 'load', timeout: 15000 });
+  await page.setContent(html, { waitUntil: 'domcontentloaded', timeout: 15000 });
   await page.evaluate(async () => {
-    await document.fonts.ready;
+    await Promise.race([
+      document.fonts.ready,
+      new Promise((resolveTimeout) => setTimeout(resolveTimeout, 1500)),
+    ]);
   });
+}
+
+async function renderHtmlToPng(page, html, width, height, outPath) {
+  await loadHtmlReady(page, html, width, height);
   const rawBuffer = await page.screenshot({ type: 'png' });
-  const compressed = await sharp(rawBuffer)
-    .png({ palette: true, quality: 85, compressionLevel: 9 })
-    .toBuffer();
+  // Palette quantization (libimagequant) is memory-heavy on 2480x3508 A4; use fast zlib on large canvases
+  const pngOpts =
+    width >= 2000
+      ? { compressionLevel: 9 }
+      : { palette: true, quality: 85, compressionLevel: 9 };
+  const compressed = await sharp(rawBuffer).png(pngOpts).toBuffer();
   writeFileSync(outPath, compressed);
   return { path: outPath, bytes: compressed.length };
 }
@@ -94,7 +115,7 @@ export async function renderPosters({ pack, lang, outDir }) {
       ...(await renderHtmlToPng(page, phoneHtml, 1080, 1920, resolve(outDir, phoneFilename))),
     };
 
-    // A4 poster (2480x3508 PNG + printable A4 PDF)
+    // A4 poster (1240x1754 PNG for low-RAM hosting + full-resolution vector A4 PDF)
     const a4Html = renderPosterHtml({
       poster: pack.poster,
       scamLabel: pack.scam_label,
@@ -105,23 +126,17 @@ export async function renderPosters({ pack, lang, outDir }) {
     const a4PngFilename = `poster_a4_${lang}.png`;
     outputs.a4Png = {
       filename: a4PngFilename,
-      ...(await renderHtmlToPng(page, a4Html, 2480, 3508, resolve(outDir, a4PngFilename))),
+      ...(await renderHtmlToPng(page, a4Html, 1240, 1754, resolve(outDir, a4PngFilename))),
     };
 
-    // Also render A4 grayscale preview check
     const a4PdfFilename = `poster_a4_${lang}.pdf`;
     const a4PdfPath = resolve(outDir, a4PdfFilename);
-    await page.setViewportSize({ width: 2480, height: 3508 });
-    await page.setContent(a4Html, { waitUntil: 'load', timeout: 15000 });
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-    });
     await page.pdf({
       path: a4PdfPath,
       format: 'A4',
       printBackground: true,
       margin: { top: '0mm', right: '0mm', bottom: '0mm', left: '0mm' },
-      scale: 0.32,
+      scale: 0.64,
     });
     outputs.a4Pdf = { filename: a4PdfFilename, path: a4PdfPath };
   } finally {

@@ -5,13 +5,13 @@ export function renderPosterHtml({
   scamLabel,
   lang = 'en',
   audience = 'general',
-  variant = 'phone', // 'phone' (1080x1920) or 'a4' (2480x3508)
+  variant = 'phone', // 'phone' (1080x1920) or 'a4' (1240x1754, 150-DPI A4)
 }) {
   const style = getAudienceStyle(audience);
   const isA4 = variant === 'a4';
-  const width = isA4 ? 2480 : 1080;
-  const height = isA4 ? 3508 : 1920;
-  const scale = isA4 ? 1.85 : 1;
+  const width = isA4 ? 1240 : 1080;
+  const height = isA4 ? 1754 : 1920;
+  const scale = isA4 ? 0.925 : 1;
 
   const px = (n) => Math.round(n * scale);
   const typePx = (n) => Math.round(n * scale * style.fontScale);
