@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 import { analyzeScamInput } from './services/geminiAnalyzer.js';
 import { renderCarousel, renderPosters, getBrowser, closeBrowser } from './services/htmlRenderer.js';
+import { buildReel } from './services/reelBuilder.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: resolve(__dirname, '../.env') });
@@ -131,6 +132,21 @@ app.post('/api/generate', upload.single('file'), async (req, res, next) => {
           a4PngBytes: posters.a4Png.bytes,
           a4PdfUrl: toUrl(posters.a4Pdf.filename),
         };
+      }
+
+      if (formats.includes('reel')) {
+        try {
+          const reel = await buildReel({ pack, lang, outDir: jobDir });
+          langAssets.reel = {
+            url: toUrl(reel.filename),
+            filename: reel.filename,
+            bytes: reel.bytes,
+            durationSec: reel.durationSec,
+          };
+        } catch (reelErr) {
+          console.warn(`[reel ${lang} warning]`, reelErr.message);
+          langAssets.reelError = reelErr.message;
+        }
       }
 
       assetsByLang[lang] = langAssets;
