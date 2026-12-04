@@ -14,6 +14,17 @@ export default function PreviewTabs({ result, activeLang, setActiveLang }) {
   const slides = langAssets.carousel || [];
   const safeIdx = Math.min(slideIdx, Math.max(0, slides.length - 1));
 
+  const activeTab =
+    (formatTab === 'carousel' && slides.length > 0) ||
+    (formatTab === 'poster' && langAssets.poster) ||
+    (formatTab === 'reel' && (langAssets.reel || langAssets.reelError || reelLangAvailable))
+      ? formatTab
+      : slides.length > 0
+        ? 'carousel'
+        : langAssets.poster
+          ? 'poster'
+          : 'reel';
+
   return (
     <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 shadow-xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -43,7 +54,7 @@ export default function PreviewTabs({ result, activeLang, setActiveLang }) {
               type="button"
               onClick={() => setFormatTab('carousel')}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                formatTab === 'carousel'
+                activeTab === 'carousel'
                   ? 'bg-slate-100 text-slate-950'
                   : 'bg-slate-950 text-slate-300 border border-slate-700'
               }`}
@@ -56,7 +67,7 @@ export default function PreviewTabs({ result, activeLang, setActiveLang }) {
               type="button"
               onClick={() => setFormatTab('poster')}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                formatTab === 'poster'
+                activeTab === 'poster'
                   ? 'bg-slate-100 text-slate-950'
                   : 'bg-slate-950 text-slate-300 border border-slate-700'
               }`}
@@ -74,7 +85,7 @@ export default function PreviewTabs({ result, activeLang, setActiveLang }) {
                 setFormatTab('reel');
               }}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                formatTab === 'reel'
+                activeTab === 'reel'
                   ? 'bg-slate-100 text-slate-950'
                   : 'bg-slate-950 text-slate-300 border border-slate-700'
               }`}
@@ -85,7 +96,7 @@ export default function PreviewTabs({ result, activeLang, setActiveLang }) {
         </div>
       </div>
 
-      {formatTab === 'carousel' && slides.length > 0 && (
+      {activeTab === 'carousel' && slides.length > 0 && (
         <div className="space-y-3">
           <div className="relative mx-auto max-w-sm overflow-hidden rounded-xl border border-slate-700 bg-slate-950">
             <img
@@ -119,7 +130,7 @@ export default function PreviewTabs({ result, activeLang, setActiveLang }) {
         </div>
       )}
 
-      {formatTab === 'poster' && langAssets.poster && (
+      {activeTab === 'poster' && langAssets.poster && (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex gap-2">
@@ -186,7 +197,7 @@ export default function PreviewTabs({ result, activeLang, setActiveLang }) {
         </div>
       )}
 
-      {formatTab === 'reel' && (langAssets.reel || langAssets.reelError) && (
+      {activeTab === 'reel' && (langAssets.reel || langAssets.reelError) && (
         <div className="space-y-3 text-center">
           {langAssets.reel ? (
             <>

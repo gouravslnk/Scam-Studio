@@ -228,12 +228,12 @@ export default function InputPanel({ onGenerate, loading }) {
           <select
             value={audience}
             onChange={(e) => setAudience(e.target.value)}
-            className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-amber-400 focus:outline-none"
+            className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-100 focus:border-amber-400 focus:outline-none"
           >
-            <option value="general">General Family WhatsApp</option>
-            <option value="seniors">Senior Citizens (50–70, extra calm)</option>
+            <option value="general">General Family</option>
+            <option value="seniors">Senior Citizens (50–70)</option>
             <option value="students">Students &amp; Job Seekers</option>
-            <option value="shopkeepers">Shopkeepers &amp; Merchants (QR/UPI)</option>
+            <option value="shopkeepers">Shopkeepers (QR / UPI)</option>
           </select>
         </div>
       </div>

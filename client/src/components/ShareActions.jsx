@@ -17,6 +17,11 @@ export default function ShareActions({ result, activeLang }) {
     .filter(Boolean)
     .join('\n');
 
+  const hasDownloadableAssets = Boolean(
+    result.zipUrl &&
+      Object.values(result.assets || {}).some((a) => a.carousel?.length || a.poster || a.reel)
+  );
+
   async function handleCopyAlt() {
     await navigator.clipboard.writeText(altText);
     setCopied(true);
@@ -48,7 +53,7 @@ export default function ShareActions({ result, activeLang }) {
   return (
     <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 shadow-xl space-y-4">
       <div className="flex flex-wrap gap-3">
-        {result.zipUrl && (
+        {hasDownloadableAssets && (
           <a
             href={result.zipUrl}
             download

@@ -26,7 +26,7 @@ function buildWavHeader(pcmLength, sampleRate = 24000, channels = 1, bitsPerSamp
   return header;
 }
 
-// Track temporarily exhausted models (15 min cooldown) so we don't repeat 429s unnecessarily
+// Track temporarily rate-limited models (15 min cooldown)
 const cooldownUntil = new Map();
 
 export function getTtsModelCandidates() {
@@ -41,6 +41,95 @@ export function getTtsModelCandidates() {
 
   const now = Date.now();
   return [...new Set([primary, ...fallbacks])].filter((m) => (cooldownUntil.get(m) || 0) <= now);
+}
+
+async function synthesizeWithLiveApi({ ai, text, lang, outPath, model = 'gemini-4-live' }) {
+  const voiceName = lang === 'hi' ? 'Kore' : 'Aoede';
+  const langLabel = lang === 'hi' ? 'Hindi' : lang === 'ta' ? 'Tamil' : 'Indian English';
+
+  const pcmBuffer = await new Promise((resolvePromise, rejectPromise) => {
+    const chunks = [];
+    let settled = false;
+    let sessionRef = null;
+
+    const finish = (err, data) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try {
+        sessionRef?.close?.();
+      } catch {
+        // ignore close errors
+      }
+      if (err) rejectPromise(err);
+      else resolvePromise(data);
+    };
+
+    const timer = setTimeout(() => {
+      if (chunks.length > 0) {
+        finish(null, Buffer.concat(chunks));
+      } else {
+        finish(new Error(`Live TTS (${model}) timed out`));
+      }
+    }, 25000);
+
+    ai.live
+      .connect({
+        model,
+        config: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName },
+            },
+          },
+          systemInstruction: {
+            parts: [
+              {
+                text: `You are a calm public-safety voiceover narrator. Read aloud verbatim ONLY the exact ${langLabel} script provided by the user. Do not add any greeting, intro, commentary, or extra words.`,
+              },
+            ],
+          },
+        },
+        callbacks: {
+          onopen: () => {},
+          onmessage: (msg) => {
+            const parts = msg.serverContent?.modelTurn?.parts || [];
+            for (const p of parts) {
+              if (p.inlineData?.data) {
+                chunks.push(Buffer.from(p.inlineData.data, 'base64'));
+              }
+            }
+            if (msg.serverContent?.turnComplete) {
+              const combined = Buffer.concat(chunks);
+              if (combined.length === 0) {
+                finish(new Error(`Live TTS (${model}) returned empty audio`));
+              } else {
+                finish(null, combined);
+              }
+            }
+          },
+          onerror: (err) => finish(new Error(err?.message || `Live TTS (${model}) error`)),
+          onclose: (ev) => {
+            if (!settled) {
+              const combined = Buffer.concat(chunks);
+              if (combined.length > 0) finish(null, combined);
+              else finish(new Error(ev?.reason || `Live TTS (${model}) closed early`));
+            }
+          },
+        },
+      })
+      .then((session) => {
+        sessionRef = session;
+        session.sendRealtimeInput({ text });
+      })
+      .catch((err) => finish(err));
+  });
+
+  const wavBuf = Buffer.concat([buildWavHeader(pcmBuffer.length, 24000, 1, 16), pcmBuffer]);
+  writeFileSync(outPath, wavBuf);
+  const durationSec = Math.max(2.0, pcmBuffer.length / (24000 * 2));
+  return { path: outPath, durationSec, modelUsed: model };
 }
 
 async function synthesizeWindowsFallbackWav(text, outPath) {
@@ -61,7 +150,6 @@ async function synthesizeWindowsFallbackWav(text, outPath) {
     timeout: 20000,
   });
   const bytes = statSync(outPath).size;
-  // WinRT SpeechSynthesizer outputs 16kHz 16-bit mono WAV
   const durationSec = Math.max(2.5, (bytes - 44) / (16000 * 2));
   return { path: outPath, durationSec, modelUsed: 'windows-local-tts-fallback' };
 }
@@ -82,6 +170,7 @@ export async function synthesizeSpeechToWav({ text, lang = 'en', outPath }) {
         ? `Read clearly and calmly in natural Tamil: ${text}`
         : `Read clearly and calmly in natural Indian English: ${text}`;
 
+  // 1. Try dedicated Gemini TTS models first (when free-tier RPD is available)
   const candidates = getTtsModelCandidates();
   let lastError;
 
@@ -127,7 +216,17 @@ export async function synthesizeSpeechToWav({ text, lang = 'en', outPath }) {
     }
   }
 
-  // Local Windows TTS fallback for English if Gemini TTS free-tier quota is exhausted
+  // 2. Unlimited-quota Gemini Live API audio fallback (works for EN, HI, TA!)
+  for (const liveModel of ['gemini-4-live', 'gemini-3.8-live']) {
+    try {
+      return await synthesizeWithLiveApi({ ai, text, lang, outPath, model: liveModel });
+    } catch (liveErr) {
+      lastError = liveErr;
+      console.warn(`[ttsService] live model "${liveModel}" failed: ${liveErr.message}`);
+    }
+  }
+
+  // 3. Offline Windows SpeechSynthesizer fallback (English)
   if (lang === 'en') {
     try {
       const localRes = await synthesizeWindowsFallbackWav(text, outPath);
@@ -139,7 +238,7 @@ export async function synthesizeSpeechToWav({ text, lang = 'en', outPath }) {
 
   throw new Error(
     lastError?.message
-      ? `Gemini TTS quota/rate limit reached (${lastError.message.slice(0, 120)}...)`
-      : 'Gemini TTS free-tier daily quota temporarily exhausted. Please retry in ~20 min or view pre-generated reels in Samples.'
+      ? `TTS failed (${lastError.message.slice(0, 120)})`
+      : 'Voice synthesis temporarily unavailable.'
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { PhoneCall, ShieldAlert } from 'lucide-react';
+import { PhoneCall, ShieldAlert, ChevronDown, ChevronUp } from 'lucide-react';
 import InputPanel from './components/InputPanel.jsx';
 import PreviewTabs from './components/PreviewTabs.jsx';
 import ShareActions from './components/ShareActions.jsx';
@@ -13,6 +13,7 @@ export default function App() {
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
   const [activeLang, setActiveLang] = useState('hi');
+  const [helpOpen, setHelpOpen] = useState(true);
 
   useEffect(() => {
     fetch(`${API_BASE}/api/health`)
@@ -70,9 +71,9 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-slate-950 text-slate-100 pb-20">
       <header className="border-b border-slate-800 bg-slate-950/90 sticky top-0 z-20 backdrop-blur">
-        <div className="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between">
+        <div className="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="rounded-xl bg-amber-400 p-2 text-slate-950">
               <ShieldAlert className="h-5 w-5" />
@@ -113,30 +114,36 @@ export default function App() {
               {error}
             </div>
           )}
-
-          <aside className="rounded-2xl border border-amber-400/30 bg-slate-900/90 p-4 space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300">
-              <PhoneCall className="h-4 w-4" />
-              Official India Cyber Help &amp; Legal Info
-            </div>
-            <ul className="space-y-1.5 text-xs text-slate-300">
-              <li>
-                <strong className="text-white">Call 1930:</strong> National Cybercrime Helpline (24×7 financial fraud reporting)
-              </li>
-              <li>
-                <strong className="text-white">cybercrime.gov.in:</strong> Official National Cyber Crime Reporting Portal
-              </li>
-              <li>
-                <strong className="text-white">Chakshu (sancharsaathi.gov.in):</strong> Report suspected fraud calls, SMS &amp; WhatsApp
-              </li>
-            </ul>
-            <p className="text-[11px] text-slate-400 border-t border-slate-800 pt-2">
-              Awareness only — never share OTP, PIN, or CVV. Personal numbers, UPI IDs &amp; links are scrubbed automatically.
-            </p>
-          </aside>
         </div>
 
         <div className="lg:col-span-7 space-y-4">
+          {samples.length > 0 && (
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-amber-300">
+                Verified Samples (with Reels):
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {samples.map((s) => (
+                  <button
+                    key={s.slug}
+                    type="button"
+                    onClick={() => {
+                      setResult(s);
+                      setActiveLang('hi');
+                    }}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                      result?.slug === s.slug
+                        ? 'border-amber-400 bg-amber-400/20 text-amber-200'
+                        : 'border-slate-700 bg-slate-950 text-slate-300 hover:border-amber-400'
+                    }`}
+                  >
+                    {s.slug.replace(/^\d+_/, '').replace(/_/g, ' ')}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {result ? (
             <>
               <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 flex flex-wrap items-center justify-between gap-2">
@@ -159,41 +166,52 @@ export default function App() {
               <ShareActions result={result} activeLang={activeLang} />
             </>
           ) : (
-            <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-8 text-center space-y-4">
-              <div className="space-y-2">
-                <p className="text-sm font-semibold text-slate-300">
-                  Your generated Carousel, Phone &amp; A4 Posters, and Reel will appear here
-                </p>
-                <p className="text-xs text-slate-500">
-                  All personal phone numbers, UPI IDs, and malicious links are stripped automatically. Official helplines (1930, cybercrime.gov.in, Chakshu) are enforced in code.
-                </p>
-              </div>
-              {samples.length > 0 && (
-                <div className="pt-2 border-t border-slate-800/80 space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
-                    Or preview pre-generated samples (with Reels)
-                  </p>
-                  <div className="flex flex-wrap justify-center gap-2">
-                    {samples.map((s) => (
-                      <button
-                        key={s.slug}
-                        type="button"
-                        onClick={() => {
-                          setResult(s);
-                          setActiveLang('hi');
-                        }}
-                        className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-amber-400 hover:text-amber-200"
-                      >
-                        {s.slug.replace(/_/g, ' ')}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+            <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-10 text-center space-y-2">
+              <p className="text-sm font-semibold text-slate-300">
+                Your generated Carousel, Phone &amp; A4 Posters, and Reel will appear here
+              </p>
+              <p className="text-xs text-slate-500">
+                All personal phone numbers, UPI IDs, and malicious links are stripped automatically. Official helplines (1930, cybercrime.gov.in, Chakshu) are enforced in code.
+              </p>
             </div>
           )}
         </div>
       </main>
+
+      {/* Fixed corner Official India Cyber Help & Legal Info block */}
+      <aside className="fixed bottom-4 right-4 z-30 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-amber-400/40 bg-slate-900/95 shadow-2xl backdrop-blur">
+        <button
+          type="button"
+          onClick={() => setHelpOpen((o) => !o)}
+          className="w-full flex items-center justify-between px-4 py-2.5 text-left"
+        >
+          <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300">
+            <PhoneCall className="h-3.5 w-3.5" />
+            Official Cyber Help &amp; Legal Info
+          </span>
+          {helpOpen ? (
+            <ChevronDown className="h-4 w-4 text-slate-400" />
+          ) : (
+            <ChevronUp className="h-4 w-4 text-slate-400" />
+          )}
+        </button>
+        {helpOpen && (
+          <div className="px-4 pb-3.5 pt-1 space-y-1.5 text-xs text-slate-300 border-t border-slate-800">
+            <p>
+              <strong className="text-white">Call 1930:</strong> National Cybercrime Helpline (24×7)
+            </p>
+            <p>
+              <strong className="text-white">cybercrime.gov.in:</strong> Report online financial fraud
+            </p>
+            <p>
+              <strong className="text-white">Chakshu (sancharsaathi.gov.in):</strong> Flag scam calls/SMS
+            </p>
+            <p className="text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
+              Awareness only — never share OTP/PIN. All PII &amp; links are auto-scrubbed.
+            </p>
+          </div>
+        )}
+      </aside>
     </div>
   );
 }
